@@ -214,7 +214,9 @@ cd ../../ && rm -rf cppcheck-2.14.2 2.14.2.tar.gz
 
 - **`-DNVMOLKIT_BUILD_BENCHMARKS=ON`**: Enables building performance benchmarks. CMake will download and build nanobench automatically. After building, executable benchmarks will be found in `build/benchmarks`.
 
-- **`-DNVMOLKIT_BUILD_PYTHON_BINDINGS=ON`**: Builds Python bindings using boost-python. Required for Python API access. This ensures compatibility with RDKit's Python bindings.
+- **`-DNVMOLKIT_BUILD_PYTHON_BINDINGS=ON`**: Builds the Python bindings. Required for Python API access. They use the same binding library as the installed RDKit; see `NVMOLKIT_PYTHON_BINDING_BACKEND`.
+
+- **`-DNVMOLKIT_PYTHON_BINDING_BACKEND=<BOOST|NANOBIND>`**: Selects the Python binding library. It must match the installed RDKit's Python bindings; configuration fails otherwise. See Building Against an RDKit with nanobind Python Bindings below. Default: `BOOST`.
 
 - **`-DNVMOLKIT_CUDA_TARGET_MODE=<mode>`**: Controls GPU target architectures. See GPU Target Architectures section below for available modes.
 
@@ -229,6 +231,16 @@ nvMolKit supports building for multiple GPU architectures. Build behavior is con
 - **`full`**: Builds for all architectures >= 7.0, including Blackwell (if NVCC >= 12.8). Larger binaries, longer compile time, but works on all major GPUs.
 
 **Recommendation**: Use `native` for development, `full` for distribution.
+
+#### Building Against an RDKit with nanobind Python Bindings
+
+RDKit can build its Python bindings with nanobind instead of Boost.Python (`-DRDK_BUILD_NANOBIND_WRAPPERS=ON -DRDK_BUILD_BOOST_PYTHON_WRAPPERS=OFF`). nvMolKit must then build its bindings with nanobind too. Use the nanobind version that RDKit was built with: extensions share RDKit's Python types only when both were built with the same nanobind ABI. Build in RDKit's environment without build isolation, so pip does not fetch a different nanobind:
+
+```bash
+NVMOLKIT_PYTHON_BINDING_BACKEND=NANOBIND pip install --no-build-isolation -v .
+```
+
+If the nanobind versions do not match, importing an nvMolKit module raises an `ImportError` that names nvMolKit's nanobind ABI.
 
 #### Building Against pip-installed RDKit
 
