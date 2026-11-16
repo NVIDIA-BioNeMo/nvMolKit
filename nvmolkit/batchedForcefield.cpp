@@ -148,6 +148,61 @@ bp::list computeBatchedGradients(nvMolKit::BatchedForcefield&         forcefield
   return reshapeGradientsToNested(perSystem, numConformersPerMol);
 }
 
+// Coordinates of each conformer of one molecule, read from a wrapper's device positions.
+bp::list downloadMolPositions(const nvMolKit::AsyncDeviceVector<double>& positionsDevice,
+                              const std::vector<int>&                    atomStarts,
+                              const std::vector<int>&                    numConformersPerMol,
+                              const int                                  molIdx) {
+  int firstConf = 0;
+  for (int i = 0; i < molIdx; ++i) {
+    firstConf += numConformersPerMol[i];
+  }
+  const int           lastConf = firstConf + numConformersPerMol[molIdx];
+  const size_t        offset   = 3 * static_cast<size_t>(atomStarts[firstConf]);
+  std::vector<double> flat(3 * static_cast<size_t>(atomStarts[lastConf]) - offset);
+  throwIfCudaError(
+    cudaMemcpy(flat.data(), positionsDevice.data() + offset, flat.size() * sizeof(double), cudaMemcpyDeviceToHost),
+    "downloadMolPositions");
+  bp::list result;
+  for (int conf = firstConf; conf < lastConf; ++conf) {
+    const auto begin = flat.begin() + (3 * static_cast<size_t>(atomStarts[conf]) - offset);
+    const auto end   = flat.begin() + (3 * static_cast<size_t>(atomStarts[conf + 1]) - offset);
+    result.append(nvMolKit::vectorToList(std::vector<double>(begin, end)));
+  }
+  return result;
+}
+
+// The wrapper's device positions in the layout the minimizers take as starting coordinates.
+nvMolKit::DeviceCoordResult makeDeviceInput(const nvMolKit::AsyncDeviceVector<double>& positionsDevice,
+                                            const std::vector<int>&                    atomStarts,
+                                            const std::vector<int>&                    numConformersPerMol,
+                                            const int                                  gpuId) {
+  std::vector<int32_t> molIndices;
+  std::vector<int32_t> confIndices;
+  for (size_t molIdx = 0; molIdx < numConformersPerMol.size(); ++molIdx) {
+    for (int confIdx = 0; confIdx < numConformersPerMol[molIdx]; ++confIdx) {
+      molIndices.push_back(static_cast<int32_t>(molIdx));
+      confIndices.push_back(confIdx);
+    }
+  }
+
+  nvMolKit::DeviceCoordResult input;
+  input.gpuId = gpuId;
+  input.nMols = static_cast<int>(numConformersPerMol.size());
+  input.positions.resize(positionsDevice.size());
+  throwIfCudaError(cudaMemcpyAsync(input.positions.data(),
+                                   positionsDevice.data(),
+                                   positionsDevice.size() * sizeof(double),
+                                   cudaMemcpyDeviceToDevice,
+                                   input.positions.stream()),
+                   "makeDeviceInput/positions");
+  input.atomStarts.setFromVector(atomStarts);
+  input.molIndices.setFromVector(molIndices);
+  input.confIndices.setFromVector(confIndices);
+  throwIfCudaError(cudaStreamSynchronize(input.positions.stream()), "makeDeviceInput/sync");
+  return input;
+}
+
 MinimizerKind parseMinimizerKind(const std::string& name) {
   if (name == "BFGS" || name == "bfgs") {
     return MinimizerKind::BFGS;
@@ -299,7 +354,8 @@ class NativeMMFFBatchedForcefield {
                               const bp::list&                       torsionConstraints,
                               const bp::list&                       referencePositions,
                               const nvMolKit::BatchHardwareOptions& hwOpts,
-                              const nvMolKit::PrecisionMode&        precision)
+                              const nvMolKit::PrecisionMode&        precision,
+                              const bp::object&                     previous)
       : molecules_(molecules),
         hwOpts_(hwOpts),
         precision_(precision) {
@@ -315,6 +371,16 @@ class NativeMMFFBatchedForcefield {
                                          mols_);
 
     buildForcefield();
+
+    // A rebuilt wrapper keeps the positions a DEVICE-mode minimize left on the device, which the RDKit conformers
+    // do not have.
+    if (!previous.is_none()) {
+      auto& rebuilt = bp::extract<NativeMMFFBatchedForcefield&>(previous)();
+      if (rebuilt.positionsAheadOfConformers_ && rebuilt.positionsDevice_.size() == positionsDevice_.size()) {
+        positionsDevice_.setFromVector(copyDeviceVector(rebuilt.positionsDevice_));
+        positionsAheadOfConformers_ = true;
+      }
+    }
   }
 
   bp::list computeEnergy() {
@@ -357,6 +423,7 @@ class NativeMMFFBatchedForcefield {
     }();
 
     uploadConformerPositions(mols_, positionsDevice_);
+    positionsAheadOfConformers_ = false;
 
     return bp::make_tuple(nestedToList(result.energies, [](double v) { return v; }),
                           nestedToList(result.converged, [](int8_t v) { return v != 0; }));
@@ -378,6 +445,7 @@ class NativeMMFFBatchedForcefield {
         "API for cross-GPU consolidation, or construct the wrapper on the desired GPU.");
     }
     const auto kind   = parseMinimizerKind(minimizerKind);
+    const auto start  = makeDeviceInput(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, gpuId_);
     auto       result = [&] {
       const nvMolKit::ScopedGilRelease release;
       return kind == MinimizerKind::FIRE ?
@@ -390,7 +458,8 @@ class NativeMMFFBatchedForcefield {
                                                               nvMolKit::FireBackend::BATCHED,
                                                               nvMolKit::CoordinateOutput::DEVICE,
                                                               gpuId_,
-                                                              precision_) :
+                                                              precision_,
+                                                              &start) :
                      nvMolKit::MMFF::MMFFMinimizeMoleculesConfs(mols_,
                                                           maxIters,
                                                           gradTol,
@@ -400,7 +469,7 @@ class NativeMMFFBatchedForcefield {
                                                           nvMolKit::BfgsBackend::HYBRID,
                                                           nvMolKit::CoordinateOutput::DEVICE,
                                                           gpuId_,
-                                                          nullptr,
+                                                          &start,
                                                           precision_);
     }();
     if (!result.device.has_value()) {
@@ -419,7 +488,18 @@ class NativeMMFFBatchedForcefield {
                                      positionsDevice_.stream()),
                      "MMFF minimizeDevice/positions refresh");
     throwIfCudaError(cudaStreamSynchronize(positionsDevice_.stream()), "MMFF minimizeDevice/positions refresh sync");
+    positionsAheadOfConformers_ = true;
     return nvMolKit::buildOwningDevice3DResult(dev);
+  }
+
+  // Per-conformer coordinates of one molecule when a DEVICE-mode minimize has moved them past its RDKit conformers,
+  // otherwise None.
+  bp::object positionsAheadOfConformers(const int molIdx) {
+    if (!positionsAheadOfConformers_ ||
+        numConformersPerMol_[molIdx] != static_cast<int>(mols_[molIdx]->getNumConformers())) {
+      return {};
+    }
+    return downloadMolPositions(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, molIdx);
   }
 
   int gpuId() const { return gpuId_; }
@@ -468,7 +548,8 @@ class NativeMMFFBatchedForcefield {
   nvMolKit::AsyncDeviceVector<double>              gradDevice_;
   nvMolKit::AsyncDeviceVector<double>              energyOutsDevice_;
   std::vector<int>                                 numConformersPerMol_;
-  int                                              gpuId_ = 0;
+  int                                              gpuId_                      = 0;
+  bool                                             positionsAheadOfConformers_ = false;
 };
 
 class NativeUFFBatchedForcefield {
@@ -482,7 +563,8 @@ class NativeUFFBatchedForcefield {
                              const bp::list&                       torsionConstraints,
                              const bp::list&                       referencePositions,
                              const nvMolKit::BatchHardwareOptions& hwOpts,
-                             const nvMolKit::PrecisionMode&        precision)
+                             const nvMolKit::PrecisionMode&        precision,
+                             const bp::object&                     previous)
       : molecules_(molecules),
         hwOpts_(hwOpts),
         precision_(precision) {
@@ -500,6 +582,16 @@ class NativeUFFBatchedForcefield {
                                          mols_);
 
     buildForcefield();
+
+    // A rebuilt wrapper keeps the positions a DEVICE-mode minimize left on the device, which the RDKit conformers
+    // do not have.
+    if (!previous.is_none()) {
+      auto& rebuilt = bp::extract<NativeUFFBatchedForcefield&>(previous)();
+      if (rebuilt.positionsAheadOfConformers_ && rebuilt.positionsDevice_.size() == positionsDevice_.size()) {
+        positionsDevice_.setFromVector(copyDeviceVector(rebuilt.positionsDevice_));
+        positionsAheadOfConformers_ = true;
+      }
+    }
   }
 
   bp::list computeEnergy() {
@@ -542,6 +634,7 @@ class NativeUFFBatchedForcefield {
     }();
 
     uploadConformerPositions(mols_, positionsDevice_);
+    positionsAheadOfConformers_ = false;
 
     return bp::make_tuple(nestedToList(result.energies, [](double v) { return v; }),
                           nestedToList(result.converged, [](int8_t v) { return v != 0; }));
@@ -563,6 +656,7 @@ class NativeUFFBatchedForcefield {
         "API for cross-GPU consolidation, or construct the wrapper on the desired GPU.");
     }
     const auto kind   = parseMinimizerKind(minimizerKind);
+    const auto start  = makeDeviceInput(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, gpuId_);
     auto       result = [&] {
       const nvMolKit::ScopedGilRelease release;
       return kind == MinimizerKind::FIRE ?
@@ -575,7 +669,8 @@ class NativeUFFBatchedForcefield {
                                                             hwOpts_,
                                                             nvMolKit::CoordinateOutput::DEVICE,
                                                             gpuId_,
-                                                            precision_) :
+                                                            precision_,
+                                                            &start) :
                      nvMolKit::UFF::UFFMinimizeMoleculesConfs(mols_,
                                                         maxIters,
                                                         gradTol,
@@ -585,7 +680,7 @@ class NativeUFFBatchedForcefield {
                                                         hwOpts_,
                                                         nvMolKit::CoordinateOutput::DEVICE,
                                                         gpuId_,
-                                                        nullptr,
+                                                        &start,
                                                         precision_);
     }();
     if (!result.device.has_value()) {
@@ -602,7 +697,18 @@ class NativeUFFBatchedForcefield {
                                      positionsDevice_.stream()),
                      "UFF minimizeDevice/positions refresh");
     throwIfCudaError(cudaStreamSynchronize(positionsDevice_.stream()), "UFF minimizeDevice/positions refresh sync");
+    positionsAheadOfConformers_ = true;
     return nvMolKit::buildOwningDevice3DResult(dev);
+  }
+
+  // Per-conformer coordinates of one molecule when a DEVICE-mode minimize has moved them past its RDKit conformers,
+  // otherwise None.
+  bp::object positionsAheadOfConformers(const int molIdx) {
+    if (!positionsAheadOfConformers_ ||
+        numConformersPerMol_[molIdx] != static_cast<int>(mols_[molIdx]->getNumConformers())) {
+      return {};
+    }
+    return downloadMolPositions(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, molIdx);
   }
 
   int gpuId() const { return gpuId_; }
@@ -653,7 +759,8 @@ class NativeUFFBatchedForcefield {
   nvMolKit::AsyncDeviceVector<double>             gradDevice_;
   nvMolKit::AsyncDeviceVector<double>             energyOutsDevice_;
   std::vector<int>                                numConformersPerMol_;
-  int                                             gpuId_ = 0;
+  int                                             gpuId_                      = 0;
+  bool                                            positionsAheadOfConformers_ = false;
 };
 
 BOOST_PYTHON_MODULE(_batchedForcefield) {
@@ -685,11 +792,13 @@ BOOST_PYTHON_MODULE(_batchedForcefield) {
                                                                        const bp::list&,
                                                                        const bp::list&,
                                                                        const nvMolKit::BatchHardwareOptions&,
-                                                                       const nvMolKit::PrecisionMode&>())
+                                                                       const nvMolKit::PrecisionMode&,
+                                                                       const bp::object&>())
     .def("computeEnergy", &NativeMMFFBatchedForcefield::computeEnergy)
     .def("computeGradients", &NativeMMFFBatchedForcefield::computeGradients)
     .def("minimize", &NativeMMFFBatchedForcefield::minimize)
     .def("minimizeDevice", &NativeMMFFBatchedForcefield::minimizeDevice)
+    .def("positionsAheadOfConformers", &NativeMMFFBatchedForcefield::positionsAheadOfConformers)
     .def("gpuId", &NativeMMFFBatchedForcefield::gpuId);
 
   bp::class_<NativeUFFBatchedForcefield, boost::noncopyable>("NativeUFFBatchedForcefield",
@@ -702,10 +811,12 @@ BOOST_PYTHON_MODULE(_batchedForcefield) {
                                                                       const bp::list&,
                                                                       const bp::list&,
                                                                       const nvMolKit::BatchHardwareOptions&,
-                                                                      const nvMolKit::PrecisionMode&>())
+                                                                      const nvMolKit::PrecisionMode&,
+                                                                      const bp::object&>())
     .def("computeEnergy", &NativeUFFBatchedForcefield::computeEnergy)
     .def("computeGradients", &NativeUFFBatchedForcefield::computeGradients)
     .def("minimize", &NativeUFFBatchedForcefield::minimize)
     .def("minimizeDevice", &NativeUFFBatchedForcefield::minimizeDevice)
+    .def("positionsAheadOfConformers", &NativeUFFBatchedForcefield::positionsAheadOfConformers)
     .def("gpuId", &NativeUFFBatchedForcefield::gpuId);
 }
