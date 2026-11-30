@@ -1514,6 +1514,8 @@ M  END
 
     expected = [[len(target.GetSubstructMatches(query, uniquify=False)) for query in queries] for target in targets]
     assert counts.tolist() == expected
+
+
 @pytest.mark.parametrize("algorithm", ["gsi", "dfs"])
 @pytest.mark.parametrize(
     "smarts",
