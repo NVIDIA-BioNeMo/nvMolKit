@@ -1,0 +1,10 @@
+﻿.. SPDX-FileCopyrightText: Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+FingerprintSearchIndex
+======================
+
+.. currentmodule:: nvmolkit.similarity
+
+.. autoclass:: FingerprintSearchIndex
+   :members:
+   :inherited-members:

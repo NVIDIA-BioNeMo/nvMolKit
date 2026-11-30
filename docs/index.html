@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
@@ -37,14 +37,14 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="_static/documentation_options.js?v=fe7df9b0"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/thebelab-helper.js"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.0" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -172,14 +172,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -199,7 +199,7 @@
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -213,7 +213,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -255,14 +255,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -302,6 +302,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.TanimotoMetric.html">TanimotoMetric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.CosineMetric.html">CosineMetric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.AAPMetric.html">AAPMetric</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.FingerprintSearchIndex.html">FingerprintSearchIndex</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.embedMolecules.EmbedMolecules.html">EmbedMolecules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.mmffOptimization.MMFFOptimizeMoleculesConfs.html">MMFFOptimizeMoleculesConfs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.batchedForcefield.MMFFBatchedForcefield.html">MMFFBatchedForcefield</a></li>
@@ -313,8 +314,11 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.fused_butina.html">fused_butina</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.dise.html">dise</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.fused_dise.html">fused_dise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.bitbirch.html">bitbirch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.kmeans.html">kmeans</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.OutputMode.html">OutputMode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.ClusterDeviceResult.html">ClusterDeviceResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.KMeansResult.html">KMeansResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.pickers.leader.html">leader</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.pickers.fused_leader.html">fused_leader</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.pickers.maxmin.html">maxmin</a></li>
@@ -339,6 +343,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.MomentOptions.html">MomentOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.WhimOptions.html">WhimOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.GetawayOptions.html">GetawayOptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.DclvOptions.html">DclvOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.tfd.GetTFDMatrix.html">GetTFDMatrix</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.tfd.GetTFDMatrices.html">GetTFDMatrices</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.types.AsyncGpuResult.html">AsyncGpuResult</a></li>
@@ -462,7 +467,7 @@ a CUDA backend that is newer than your host driver supports.</p>
 <h3>Conda Forge<a class="headerlink" href="#conda-forge" title="Link to this heading">#</a></h3>
 <p>Conda is the recommended way to install nvMolKit, in line with RDKit’s recommended installation practice. First, ensure
 you have a conda-based environment manager installed and activated, such as <a class="reference external" href="https://docs.conda.io/en/latest/miniconda.html">Miniconda</a> or <a class="reference external" href="https://conda-forge.org/download/">Miniforge</a>.</p>
-<p>nvMolKit v0.7.0 supports RDKit 2025.09.6 and 2026.03.1 through 2026.03.6.</p>
+<p>nvMolKit v0.8.0 supports RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2. RDKit 2026.09.1 is not supported.</p>
 <p>To install with conda, run:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">conda</span> <span class="n">install</span> <span class="o">-</span><span class="n">c</span> <span class="n">conda</span><span class="o">-</span><span class="n">forge</span> <span class="n">nvmolkit</span>
 </pre></div>
@@ -477,7 +482,8 @@ reported by <code class="docutils literal notranslate"><span class="pre">nvidia-
 </section>
 <section id="pip-installation">
 <h3>Pip Installation<a class="headerlink" href="#pip-installation" title="Link to this heading">#</a></h3>
-<p>Published binary wheels are available for CPython 3.11-3.14. The nvMolKit pip
+<p>Published binary wheels are available for CPython 3.11-3.15. Python 3.15 wheels
+require RDKit 2026.09.2 or later. The nvMolKit pip
 wheels are built with CUDA Toolkit 12.9 and depend on CUDA 12 runtime packages.
 For pip environments, install a PyTorch CUDA 12 wheel supported by your driver
 before installing nvMolKit. For example, with PyTorch’s CUDA 12.8 backend:</p>
@@ -487,9 +493,10 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </pre></div>
 </div>
 <p>Replace <code class="docutils literal notranslate"><span class="pre">cu128</span></code> with another CUDA 12 backend from the PyTorch install page if
-that is compatible with your driver.</p>
+that is compatible with your driver. PyTorch has no Python 3.15 wheels for <code class="docutils literal notranslate"><span class="pre">cu128</span></code>; on
+Python 3.15, use <code class="docutils literal notranslate"><span class="pre">cu126</span></code> or <code class="docutils literal notranslate"><span class="pre">cu129</span></code>.</p>
 <p>The wheel published to PyPI is built against a single RDKit release per
-nvMolKit version (RDKit 2026.03.6 for nvMolKit v0.7.0), due to versioning
+nvMolKit version (RDKit 2026.09.2 for nvMolKit v0.8.0), due to versioning
 limitations in PyPI’s dependency management system.</p>
 <p>Use this path if you do not have a constraint on which RDKit version to use;
 pip will pull a compatible RDKit from PyPI alongside nvMolKit.</p>
@@ -499,13 +506,13 @@ pip will pull a compatible RDKit from PyPI alongside nvMolKit.</p>
 hosted on github.</p>
 <p>To install nvMolKit pinned to a particular RDKit:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">RDKIT_VERSION</span><span class="o">=</span><span class="m">2025</span>.9.6
-<span class="nv">NVMOLKIT_VERSION</span><span class="o">=</span><span class="m">0</span>.7.0
+<span class="nv">NVMOLKIT_VERSION</span><span class="o">=</span><span class="m">0</span>.8.0
 pip<span class="w"> </span>install<span class="w"> </span><span class="nv">nvmolkit</span><span class="o">==</span><span class="si">${</span><span class="nv">NVMOLKIT_VERSION</span><span class="si">}</span>+rdkit<span class="si">${</span><span class="nv">RDKIT_VERSION</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--extra-index-url<span class="w"> </span>https://nvidia-bionemo.github.io/nvMolKit/wheels/rdkit<span class="si">${</span><span class="nv">RDKIT_VERSION</span><span class="si">}</span>/simple/
 </pre></div>
 </div>
 <p>Replace <code class="docutils literal notranslate"><span class="pre">2025.9.6</span></code> with the RDKit version you want. Variants published for
-nvMolKit v0.7.0 cover RDKit 2025.09.6 and 2026.03.1 through 2026.03.6.</p>
+nvMolKit v0.8.0 cover RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2.</p>
 </section>
 </section>
 <section id="from-source">
@@ -530,6 +537,8 @@ nvMolKit v0.7.0 cover RDKit 2025.09.6 and 2026.03.1 through 2026.03.6.</p>
 <li><p>Tanimoto and cosine Similarity</p></li>
 <li><p>Supports all-to-all comparisons between fingerprints in a batch or between two batches of fingerprints</p></li>
 <li><p>Supports compute in chunks to limit GPU memory usage</p></li>
+<li><p>Exact top-k nearest-neighbor search over a fingerprint library with <code class="docutils literal notranslate"><span class="pre">FingerprintSearchIndex</span></code></p></li>
+<li><p>Atom-Atom Path (AAP) similarity between molecules</p></li>
 </ul>
 </dd>
 </dl>
@@ -538,14 +547,17 @@ nvMolKit v0.7.0 cover RDKit 2025.09.6 and 2026.03.1 through 2026.03.6.</p>
 <dt><strong>ETKDG Conformer Generation</strong>: GPU-accelerated 3D conformer generation using Experimental-Torsion Knowledge-based Distance Geometry</dt><dd><ul>
 <li><p>Batch processing of multiple molecules with multiple conformers per molecule</p></li>
 <li><p>Supports multiple GPUs</p></li>
-<li><p>Does not support all RDKit <cite>EmbedParameters</cite> options. Defaults in ETKDGv3() are supported with a few exceptions (see API documentation)</p></li>
+<li><p>Supports all RDKit embedding presets, including ETKDGv4 (RDKit 2026.09 or later), and RDKit’s all-in-one refinement</p></li>
+<li><p>Does not support all RDKit <code class="docutils literal notranslate"><span class="pre">EmbedParameters</span></code> options (see API documentation)</p></li>
+<li><p>Optional single-precision mode (see <a class="reference internal" href="3d_minimizers.html"><span class="doc">3D minimizers</span></a>)</p></li>
 </ul>
 </dd>
 </dl>
 </li>
 <li><dl class="simple">
 <dt><strong>Geometry Relaxation</strong>: GPU-accelerated force field optimization of conformers</dt><dd><ul>
-<li><p>MMFF94 and UFF force fields</p></li>
+<li><p>MMFF94 and UFF force fields, with optional constraints (see <a class="reference internal" href="forcefield.html"><span class="doc">Force field optimization on GPU</span></a>)</p></li>
+<li><p>BFGS and FIRE minimizers, in double or single precision (see <a class="reference internal" href="3d_minimizers.html"><span class="doc">3D minimizers</span></a>)</p></li>
 <li><p>Batch optimization of multiple molecules and conformers</p></li>
 <li><p>Supports multiple GPUs</p></li>
 </ul>
@@ -554,8 +566,19 @@ nvMolKit v0.7.0 cover RDKit 2025.09.6 and 2026.03.1 through 2026.03.6.</p>
 </li>
 <li><dl class="simple">
 <dt><strong>Clustering and diversity selection</strong>: GPU-accelerated clustering and diverse subset selection (see <a class="reference internal" href="clustering.html"><span class="doc">Clustering and diversity selection</span></a>)</dt><dd><ul>
-<li><p>Supports generic dense similarity matrix inputs from Tanimoto or other methods</p></li>
-<li><p>Supports fused in-loop Tanimoto/Cosine similarity for large datasets</p></li>
+<li><p>Butina and directed sphere exclusion (DISE) clustering, and Leader and MaxMin selection</p></li>
+<li><p>Supports generic dense distance matrix inputs from Tanimoto or other methods</p></li>
+<li><p>Supports fused in-loop Tanimoto, cosine, and AAP similarity for large datasets</p></li>
+<li><p>BitBIRCH clustering of binary fingerprints, with optional cluster centroids</p></li>
+<li><p>k-means clustering of binary fingerprints with Tanimoto or cosine similarity</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>3D Descriptors</strong>: GPU-accelerated 3D molecular descriptors for batches of conformers, computed in one fused pass</dt><dd><ul>
+<li><p>Moments of inertia and shape descriptors, PBF, WHIM, RDF, MORSE, AUTOCORR3D, USR, USRCAT, GETAWAY, DCLV surface and volume, and EEM partial charges</p></li>
+<li><p>Supports multiple GPUs</p></li>
 </ul>
 </dd>
 </dl>
@@ -611,7 +634,7 @@ the operation runs on. If not specified, the current torch stream is used.</p>
 </section>
 <section id="hardware-targeting">
 <h2>Hardware targeting<a class="headerlink" href="#hardware-targeting" title="Link to this heading">#</a></h2>
-<p>Some operations (currently conformer generation and energy relaxation) support multiple GPUs,and have options for
+<p>Some operations (currently conformer generation, energy relaxation, and 3D descriptors) support multiple GPUs, and have options for
 controlling tunable performance parameters. The <code class="docutils literal notranslate"><span class="pre">HardwareOptions</span></code> class can be used to specify these options.</p>
 <p>An example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">nvmolkit.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">HardwareOptions</span>
@@ -696,7 +719,7 @@ controlling tunable performance parameters. The <code class="docutils literal no
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -743,8 +766,8 @@ controlling tunable performance parameters. The <code class="docutils literal no
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

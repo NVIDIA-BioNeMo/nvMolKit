@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
@@ -37,14 +37,14 @@
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
 
 
-    <script src="_static/documentation_options.js?v=fe7df9b0"></script>
+    <script src="_static/documentation_options.js?v=486e5634"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/thebelab-helper.js"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.7.0" />
+  <meta name="docsearch:version" content="0.8.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -172,14 +172,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -199,7 +199,7 @@
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -213,7 +213,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -255,14 +255,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -302,6 +302,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.TanimotoMetric.html">TanimotoMetric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.CosineMetric.html">CosineMetric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.AAPMetric.html">AAPMetric</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.similarity.FingerprintSearchIndex.html">FingerprintSearchIndex</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.embedMolecules.EmbedMolecules.html">EmbedMolecules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.mmffOptimization.MMFFOptimizeMoleculesConfs.html">MMFFOptimizeMoleculesConfs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.batchedForcefield.MMFFBatchedForcefield.html">MMFFBatchedForcefield</a></li>
@@ -313,8 +314,11 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.fused_butina.html">fused_butina</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.dise.html">dise</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.fused_dise.html">fused_dise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.bitbirch.html">bitbirch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.kmeans.html">kmeans</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.OutputMode.html">OutputMode</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.ClusterDeviceResult.html">ClusterDeviceResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.clustering.KMeansResult.html">KMeansResult</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.pickers.leader.html">leader</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.pickers.fused_leader.html">fused_leader</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.pickers.maxmin.html">maxmin</a></li>
@@ -339,6 +343,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.MomentOptions.html">MomentOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.WhimOptions.html">WhimOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.GetawayOptions.html">GetawayOptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.descriptors3d.DclvOptions.html">DclvOptions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.tfd.GetTFDMatrix.html">GetTFDMatrix</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.tfd.GetTFDMatrices.html">GetTFDMatrices</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generated/nvmolkit.types.AsyncGpuResult.html">AsyncGpuResult</a></li>
@@ -390,7 +395,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Changelog</span></li>
@@ -413,13 +418,88 @@
   <section id="changelog">
 <h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
 <section id="id1">
-<h2>0.7.0 - 2026-10-15<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<h2>0.8.0 - 2026-12-01<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <section id="summary">
 <h3>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h3>
-<p>nvMolKit 0.7.0 adds a single-precision mode for force field minimization (MMFF, UFF, BFGS, FIRE) and ETKDG conformer generation, which is roughly an order of magnitude faster on consumer GPUs. It also adds a fused 3D descriptor API, diversity selection (Leader and MaxMin), DISE clustering, an Atom-Atom Path (AAP) similarity metric, a persistent GPU <code class="docutils literal notranslate"><span class="pre">SubstructLibrary</span></code>, and various performance improvements to existing fingerprinting, substructure search, and 3D minimization code.</p>
+<p>nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nearest-neighbor search over fingerprints with <code class="docutils literal notranslate"><span class="pre">FingerprintSearchIndex</span></code>. It also adds support for RDKit 2026.09 in ETKDG conformer generation, including the ETKDGv4 preset and RDKit’s all-in-one refinement, and adds DCLV surface and volume properties and EEM partial charges to the 3D descriptor API. This release supports RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2. It does not support RDKit 2026.09.1, whose installed development headers are incomplete (<a class="reference external" href="https://github.com/rdkit/rdkit/pull/9700">rdkit/rdkit#9700</a>).</p>
 </section>
 <section id="contributors">
 <h3>Contributors<a class="headerlink" href="#contributors" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Bradley Worley (&#64;geekysuavo)</p></li>
+<li><p>Eva Xue (&#64;evasnow1992)</p></li>
+<li><p>Kevin Boyd (&#64;scal444)</p></li>
+<li><p>Siddhardha Nanda (&#64;SID-6921)</p></li>
+</ul>
+</section>
+<section id="features">
+<h3>Features<a class="headerlink" href="#features" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>BitBIRCH clustering of fingerprints with <code class="docutils literal notranslate"><span class="pre">nvmolkit.clustering.bitbirch</span></code>, with optional cluster centroids (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/321">#321</a>)</p></li>
+<li><p>k-means clustering of fingerprints with <code class="docutils literal notranslate"><span class="pre">nvmolkit.clustering.kmeans</span></code>, under Tanimoto or cosine similarity. Requires a GPU of compute capability 8.0 or newer (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/381">#381</a>)</p></li>
+<li><p>Exact top-k fingerprint similarity search with <code class="docutils literal notranslate"><span class="pre">nvmolkit.similarity.FingerprintSearchIndex</span></code>, without forming the full similarity matrix (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/383">#383</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/392">#392</a>)</p></li>
+<li><p>ETKDGv4 support in <code class="docutils literal notranslate"><span class="pre">EmbedMolecules</span></code>, including its Gaussian experimental torsions. Requires RDKit 2026.09 or later (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/365">#365</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/366">#366</a>)</p></li>
+<li><p>RDKit’s all-in-one ETKDG refinement (<code class="docutils literal notranslate"><span class="pre">useLegacyImplementation=False</span></code>) in <code class="docutils literal notranslate"><span class="pre">EmbedMolecules</span></code>, on RDKit 2026.03.4 and later (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/287">#287</a>)</p></li>
+<li><p>DCLV 3D descriptors in <code class="docutils literal notranslate"><span class="pre">Calc3DProperties</span></code>: surface area, polar surface area, volume, van der Waals volume, polar volume, compactness, and packing density, matching RDKit’s <code class="docutils literal notranslate"><span class="pre">DoubleCubicLatticeVolume</span></code> (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/373">#373</a>)</p></li>
+<li><p>EEM partial charges in <code class="docutils literal notranslate"><span class="pre">Calc3DProperties</span></code> (<code class="docutils literal notranslate"><span class="pre">Property3D.EEM_CHARGES</span></code>), matching RDKit’s <code class="docutils literal notranslate"><span class="pre">CalcEEMcharges</span></code> (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/376">#376</a>)</p></li>
+<li><p>RDKit 2026.09 support, including its changes to ETKDG setup (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/364">#364</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/384">#384</a>)</p></li>
+</ul>
+</section>
+<section id="performance-improvements">
+<h3>Performance Improvements<a class="headerlink" href="#performance-improvements" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Fused Butina clustering is up to 2.4x faster, depending on the dataset (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/385">#385</a>)</p></li>
+<li><p>GETAWAY 3D descriptors are faster, through a parallel implementation of the leverage clustering behind the ITH and ISH values (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/379">#379</a>)</p></li>
+<li><p>DFS substructure search no longer allocates partial-match overflow buffers, which only the GSI algorithm uses, reducing its GPU memory use (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/453">#453</a>)</p></li>
+</ul>
+</section>
+<section id="breaking-changes">
+<h3>Breaking Changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>On RDKit 2026.09 and later, <code class="docutils literal notranslate"><span class="pre">EmbedMolecules</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for <code class="docutils literal notranslate"><span class="pre">EmbedParameters</span></code> settings it does not implement, instead of ignoring them: <code class="docutils literal notranslate"><span class="pre">embedForceField=MMFF</span></code>, <code class="docutils literal notranslate"><span class="pre">onlyInitialEmbedding=True</span></code>, and <code class="docutils literal notranslate"><span class="pre">initialEmbeddingMode=INTERNAL_COORDINATE_EMBEDDING</span></code> (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/384">#384</a>)</p></li>
+</ul>
+</section>
+<section id="bug-fixes">
+<h3>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Fix AAP similarity always using every CPU core for descriptor generation. The limit is now set with <code class="docutils literal notranslate"><span class="pre">AAPMetric(num_threads=...)</span></code> (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/368">#368</a>)</p></li>
+<li><p>Fix a crash on Blackwell (sm_100) GPUs in <code class="docutils literal notranslate"><span class="pre">fused_butina</span></code>, and in <code class="docutils literal notranslate"><span class="pre">fused_leader</span></code> and <code class="docutils literal notranslate"><span class="pre">fused_maxmin</span></code> with the AAP metric (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/374">#374</a>)</p></li>
+<li><p>Fix substructure queries and recursive patterns of 65 to 128 atoms, which made every query in the call return no matches. Queries over the 64-atom limit now raise an error (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/412">#412</a>)</p></li>
+<li><p>Fix <code class="docutils literal notranslate"><span class="pre">getSubstructMatches</span></code> applying <code class="docutils literal notranslate"><span class="pre">maxMatches</span></code> before removing duplicate matches, which dropped unique matches for symmetric queries. Duplicates are now removed first, as in RDKit (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/413">#413</a>)</p></li>
+<li><p>Fix SMARTS bond queries that combine bond orders with AND, OR, negation, or ring terms (for example <code class="docutils literal notranslate"><span class="pre">-!:</span></code>, <code class="docutils literal notranslate"><span class="pre">=,#</span></code>, <code class="docutils literal notranslate"><span class="pre">-&#64;,=</span></code>, <code class="docutils literal notranslate"><span class="pre">!&#64;;!=</span></code>), which gave different matches than RDKit. Unsupported bond queries now raise an error instead of matching any bond (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/429">#429</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/430">#430</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/431">#431</a>)</p></li>
+<li><p>Fix low counts and missed matches in <code class="docutils literal notranslate"><span class="pre">countSubstructMatches</span></code> and <code class="docutils literal notranslate"><span class="pre">hasSubstructMatch</span></code> when the GSI search ran out of partial-match storage. These pairs now fall back to RDKit, as in <code class="docutils literal notranslate"><span class="pre">getSubstructMatches</span></code> (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/432">#432</a>)</p></li>
+<li><p>Fix a hang in DFS substructure search on a query with no atoms. Such a query now returns no matches, as in RDKit (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/426">#426</a>)</p></li>
+<li><p>Fix a possible crash when a recursive SMARTS query is shared by concurrent <code class="docutils literal notranslate"><span class="pre">SubstructLibrary</span></code> searches, or used with RDKit while a search is pending (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/427">#427</a>)</p></li>
+<li><p>Fix <code class="docutils literal notranslate"><span class="pre">randomSeed</span></code> having no effect on starting coordinates with <code class="docutils literal notranslate"><span class="pre">useRandomCoords=True</span></code> in <code class="docutils literal notranslate"><span class="pre">EmbedMolecules</span></code>. Starting coordinates now follow the seed (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/411">#411</a>)</p></li>
+<li><p>Fix a crash in <code class="docutils literal notranslate"><span class="pre">EmbedMolecules</span></code> and a race in TFD batches when the same molecule appears more than once in the input. Both now raise an error naming the repeated positions (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/408">#408</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/410">#410</a>)</p></li>
+<li><p>Fix the order of <code class="docutils literal notranslate"><span class="pre">output=DEVICE</span></code> conformer results, which followed batch completion instead of input order, so <code class="docutils literal notranslate"><span class="pre">per_molecule()</span></code> and <code class="docutils literal notranslate"><span class="pre">energies</span></code> could pair conformers with the wrong entries when a call spanned several batches (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/404">#404</a>)</p></li>
+<li><p>Fix drift in <code class="docutils literal notranslate"><span class="pre">BatchedForcefield</span></code> position constraints and <code class="docutils literal notranslate"><span class="pre">relative=True</span></code> distance constraints over repeated <code class="docutils literal notranslate"><span class="pre">minimize()</span></code> calls. Their reference is now set when the constraint is added, as in RDKit (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/405">#405</a>)</p></li>
+<li><p>Fix the UFF inversion gradient for three-coordinate P, As, Sb, and Bi, which did not match the energy (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/406">#406</a>)</p></li>
+<li><p>Fix TFD batch calls terminating the process on a molecule without conformers or ring information. They now raise the same error as a single-molecule call (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/407">#407</a>)</p></li>
+<li><p>Fix TFD results with <code class="docutils literal notranslate"><span class="pre">return_type=&quot;tensor&quot;</span></code> being returned before the GPU finished writing them (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/409">#409</a>)</p></li>
+<li><p>Fix <code class="docutils literal notranslate"><span class="pre">crossTanimotoSimilarity</span></code> and the other cross-similarity functions failing when one input had more than 4,194,240 rows (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/415">#415</a>)</p></li>
+<li><p>Fix Morgan fingerprints and chunked cross-similarity running worker threads on GPU 0 or an unset device instead of the caller’s GPU (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/416">#416</a>)</p></li>
+<li><p>Fix a Morgan fingerprint worker error freeing the output buffer while other workers were still writing to it, which could corrupt later allocations (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/414">#414</a>)</p></li>
+<li><p>Fix the first valid call after a CUDA error, such as out-of-memory, failing with that earlier error (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/403">#403</a>)</p></li>
+<li><p>Fix <code class="docutils literal notranslate"><span class="pre">Device3DResult.dense()</span></code> failing with a CUDA index error when a molecule’s conformer indices had gaps, as when some conformers were dropped (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/454">#454</a>)</p></li>
+</ul>
+</section>
+<section id="miscellaneous">
+<h3>Miscellaneous<a class="headerlink" href="#miscellaneous" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Python wheels are smaller, because CUDA kernels are no longer duplicated across extension modules (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/390">#390</a>)</p></li>
+<li><p>Python 3.15 wheels for RDKit 2026.09.2 (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/399">#399</a>)</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<h2>0.7.0 - 2026-10-15<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id3">
+<h3>Summary<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<p>nvMolKit 0.7.0 adds a single-precision mode for force field minimization (MMFF, UFF, BFGS, FIRE) and ETKDG conformer generation, which is roughly an order of magnitude faster on consumer GPUs. It also adds a fused 3D descriptor API, diversity selection (Leader and MaxMin), DISE clustering, an Atom-Atom Path (AAP) similarity metric, a persistent GPU <code class="docutils literal notranslate"><span class="pre">SubstructLibrary</span></code>, and various performance improvements to existing fingerprinting, substructure search, and 3D minimization code.</p>
+</section>
+<section id="id4">
+<h3>Contributors<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Ben Fauber (&#64;bf-nv)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
@@ -428,8 +508,8 @@
 <li><p>Ohad Mosafi (&#64;ohadmo)</p></li>
 </ul>
 </section>
-<section id="features">
-<h3>Features<a class="headerlink" href="#features" title="Link to this heading">#</a></h3>
+<section id="id5">
+<h3>Features<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Single-precision mode (<code class="docutils literal notranslate"><span class="pre">precision=PrecisionMode.SINGLE</span></code>) for MMFF and UFF force fields, BFGS and FIRE minimizers, and ETKDG distance geometry and ETK stages, available through the MMFF, UFF, <code class="docutils literal notranslate"><span class="pre">BatchedForcefield</span></code>, and <code class="docutils literal notranslate"><span class="pre">EmbedMolecules</span></code> APIs. On consumer GPUs, single precision is roughly an order of magnitude faster than double precision. Validation against RDKit is documented in the 3D minimizers guide (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/266">#266</a>)</p></li>
 <li><p>GPU-accelerated 3D descriptors through the new <code class="docutils literal notranslate"><span class="pre">nvmolkit.descriptors3d.Calc3DProperties</span></code>, which computes a user-selected set of properties in one fused pass over a batch of conformers: PMI, NPR, radius of gyration, shape factors, PBF, WHIM, RDF, MORSE, AUTOCORR3D, USR, USRCAT, and GETAWAY, matching RDKit’s <code class="docutils literal notranslate"><span class="pre">rdMolDescriptors</span></code> (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/341">#341</a>)</p></li>
@@ -443,8 +523,8 @@
 <li><p>Conformer RMSD supports <code class="docutils literal notranslate"><span class="pre">alignment_mode=&quot;pairwise&quot;</span></code> (the default, aligning every pair independently) and <code class="docutils literal notranslate"><span class="pre">alignment_mode=&quot;first-conformer&quot;</span></code> (matching RDKit’s <code class="docutils literal notranslate"><span class="pre">GetConformerRMSMatrix</span></code>) (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/281">#281</a>)</p></li>
 </ul>
 </section>
-<section id="performance-improvements">
-<h3>Performance Improvements<a class="headerlink" href="#performance-improvements" title="Link to this heading">#</a></h3>
+<section id="id6">
+<h3>Performance Improvements<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Per-molecule BFGS minimizer is 10-40% faster, applying to ETKDG, MMFF, and UFF on the per-molecule backend (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/342">#342</a>, <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/355">#355</a>)</p></li>
 <li><p>Morgan fingerprint generation is up to 2x faster, through reduced CPU preprocessing and Python transfer overhead (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/267">#267</a>)</p></li>
@@ -453,14 +533,14 @@
 <li><p>ETKDG conformer generation is up to 2x faster for batches with a few hard-to-embed molecules, because retries now keep GPU batches full. The default retry budget is also now bounded per molecule instead of scaling with the largest molecule in the input (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/353">#353</a>)</p></li>
 </ul>
 </section>
-<section id="breaking-changes">
-<h3>Breaking Changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">#</a></h3>
+<section id="id7">
+<h3>Breaking Changes<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">butina</span></code> and <code class="docutils literal notranslate"><span class="pre">fused_butina</span></code> now return a <code class="docutils literal notranslate"><span class="pre">ClusterDeviceResult</span></code> (cluster IDs, centroids, and cluster sizes) by default, or RDKit-format cluster tuples with <code class="docutils literal notranslate"><span class="pre">output=OutputMode.RDKIT</span></code>. The <code class="docutils literal notranslate"><span class="pre">return_centroids</span></code> argument is removed (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/269">#269</a>)</p></li>
 </ul>
 </section>
-<section id="bug-fixes">
-<h3>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">#</a></h3>
+<section id="id8">
+<h3>Bug Fixes<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Fix <code class="docutils literal notranslate"><span class="pre">countSubstructMatches</span></code> ignoring <code class="docutils literal notranslate"><span class="pre">uniquify=True</span></code>, which returned raw embedding counts that disagreed with RDKit for symmetric queries (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/275">#275</a>)</p></li>
 <li><p>Fix SMARTS hydrogen counts excluding explicit hydrogen neighbors, so queries such as <code class="docutils literal notranslate"><span class="pre">[CH3]</span></code> now match deuterated and explicit-H targets as in RDKit (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/276">#276</a>)</p></li>
@@ -469,8 +549,8 @@
 <li><p>Fix float32 division in the Tanimoto similarity kernels using approximate rounding, which could order equal distances differently than RDKit in downstream clustering (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/338">#338</a>)</p></li>
 </ul>
 </section>
-<section id="miscellaneous">
-<h3>Miscellaneous<a class="headerlink" href="#miscellaneous" title="Link to this heading">#</a></h3>
+<section id="id9">
+<h3>Miscellaneous<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Improved shared benchmark tooling, including common CLI, timing, result-reporting, and dataset-loading utilities, and RDKit-side deadlines for long-running baselines</p></li>
 <li><p>Drastically improved CI coverage, and added back linters and static analysis</p></li>
@@ -478,14 +558,14 @@
 </ul>
 </section>
 </section>
-<section id="id2">
-<h2>0.6.0 - 2026-08-13<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<section id="id3">
-<h3>Summary<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id10">
+<h2>0.6.0 - 2026-08-13<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<section id="id11">
+<h3>Summary<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
 <p>nvMolKit 0.6.0 adds two new GPU-accelerated capabilities: Maximum Common Substructure (MCS) search and a FIRE minimizer option for MMFF and UFF force field optimization. Fused Butina clustering has been rewritten on a pure CUDA backend, making it over 10x faster and removing the Triton dependency, and Butina clustering now supports <code class="docutils literal notranslate"><span class="pre">reordering=False</span></code> and matches RDKit output exactly. Substructure search is up to 2x faster end to end with a new DFS backend. This release supports RDKit 2025.09.1 through 2026.03.5 and includes all fixes from the v0.5.1 patch release.</p>
 </section>
-<section id="id4">
-<h3>Contributors<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="id12">
+<h3>Contributors<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Clay Moore (&#64;mooreneural)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
@@ -494,8 +574,8 @@
 <li><p>Timur Rvachov (&#64;trvachov)</p></li>
 </ul>
 </section>
-<section id="id5">
-<h3>Features<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<section id="id13">
+<h3>Features<a class="headerlink" href="#id13" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>GPU-accelerated Maximum Common Substructure (MCS) search via the new <code class="docutils literal notranslate"><span class="pre">nvmolkit.mcs.findMCS</span></code> API. Searches many molecule pairs in one batched call — all pairs of a molecule set, an explicit pair list, or two zipped lists — with configurable atom/bond matching, per-pair timeouts, and a CPU RDKit fallback for oversized inputs. RDKit fMCS options that are not yet supported raise informative errors (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/221">#221</a>)</p></li>
 <li><p>FIRE minimizer as an alternative to BFGS for force field optimization, roughly 2x faster than BFGS for comparable accuracy. Available via <code class="docutils literal notranslate"><span class="pre">minimizerKind=&quot;FIRE&quot;</span></code> in the MMFF and UFF optimization APIs and the <code class="docutils literal notranslate"><span class="pre">BatchedForcefield</span></code> API (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/216">#216</a>)</p></li>
@@ -508,8 +588,8 @@
 <li><p>Reduced per-call launch overhead in similarity computations by &#64;mooreneural (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/commit/ea09e2d8291c747b9ccdf4521f89637ebe2c3bb7">ea09e2d</a>)</p></li>
 </ul>
 </section>
-<section id="id6">
-<h3>Bug Fixes<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="id14">
+<h3>Bug Fixes<a class="headerlink" href="#id14" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>All bug fixes from the <a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/releases/tag/v0.5.1">v0.5.1 patch release</a>, covering ETKDG conformer generation, Morgan fingerprints, fused Butina clustering, TFD, SMARTS handling, MMFF/UFF convergence, and pip packaging</p></li>
 <li><p>Fix a data race in batched MMFF minimization when a molecule’s conformers spanned multiple batches, which could produce incorrect atom typing or crashes at high thread counts (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/236">#236</a>)</p></li>
@@ -518,8 +598,8 @@
 <li><p>CUDA streams belonging to a different GPU are now rejected with a clear error instead of being silently accepted (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/235">#235</a>)</p></li>
 </ul>
 </section>
-<section id="id7">
-<h3>Miscellaneous<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<section id="id15">
+<h3>Miscellaneous<a class="headerlink" href="#id15" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Document fixes for common torch CUDA-backend installation issues with pip, uv, and conda (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/209">#209</a>)</p></li>
 <li><p>New downloadable agent skill teaching LLM coding agents to use nvMolKit, with evals and an NVIDIA skills catalog card (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/commit/434440f">434440f</a>)</p></li>
@@ -527,22 +607,22 @@
 </ul>
 </section>
 </section>
-<section id="id8">
-<h2>0.5.1 - 2026-06-24<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
-<section id="id9">
-<h3>Summary<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<section id="id16">
+<h2>0.5.1 - 2026-06-24<a class="headerlink" href="#id16" title="Link to this heading">#</a></h2>
+<section id="id17">
+<h3>Summary<a class="headerlink" href="#id17" title="Link to this heading">#</a></h3>
 <p>nvMolKit 0.5.1 is a bug fix and quality-of-life release.</p>
 </section>
-<section id="id10">
-<h3>Contributors<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
+<section id="id18">
+<h3>Contributors<a class="headerlink" href="#id18" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Kevin Boyd (&#64;scal444)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
 <li><p>Clay Moore (&#64;mooreneural)</p></li>
 </ul>
 </section>
-<section id="id11">
-<h3>Bug Fixes<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<section id="id19">
+<h3>Bug Fixes<a class="headerlink" href="#id19" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Fix pip wheels failing to import in minimal manylinux/CUDA containers (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/174">#174</a>).</p></li>
 <li><p>Fix incorrect TFD values for molecules with very large conformer sets and avoid invalid values for empty ring-torsion cases, by &#64;mooreneural (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/commit/d265234ca47423a0635c3fe4949086738c10fb08">d265234</a>).</p></li>
@@ -556,22 +636,22 @@
 <li><p>Fix brittle Python import orders for MMFF and UFF optimization modules (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/212">#212</a>).</p></li>
 </ul>
 </section>
-<section id="id12">
-<h3>Miscellaneous<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
+<section id="id20">
+<h3>Miscellaneous<a class="headerlink" href="#id20" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Clustering and similarity APIs now accept <code class="docutils literal notranslate"><span class="pre">AsyncGpuResult</span></code>, CUDA tensors, CPU tensors, and NumPy arrays consistently (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/207">#207</a>).</p></li>
 <li><p>Autotune defaults now search fewer redundant batch sizes and avoid oversubscribing CPU threads (<a class="reference external" href="https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/179">#179</a>).</p></li>
 </ul>
 </section>
 </section>
-<section id="id13">
-<h2>0.5.0 - 2026-05-13<a class="headerlink" href="#id13" title="Link to this heading">#</a></h2>
-<section id="id14">
-<h3>Summary<a class="headerlink" href="#id14" title="Link to this heading">#</a></h3>
+<section id="id21">
+<h2>0.5.0 - 2026-05-13<a class="headerlink" href="#id21" title="Link to this heading">#</a></h2>
+<section id="id22">
+<h3>Summary<a class="headerlink" href="#id22" title="Link to this heading">#</a></h3>
 <p>nvMolKit 0.5.0 adds three new GPU-accelerated APIs: Torsion Fingerprint Deviation (TFD), pairwise conformer RMSD, and UFF force field optimization. It also introduces a <code class="docutils literal notranslate"><span class="pre">BatchedForcefield</span></code> Python API for MMFF and UFF with constraints, custom options, and multi-conformer minimization; a low-memory fused Butina clustering path that avoids the O(N²) distance matrix; a Python autotuning framework for the main APIs; and optional device-side output for ETKDG and forcefield optimization. Blackwell / L-class GPUs (including sm_103/B300) are now supported, the supported RDKit range is now 2025.03.1 through 2026.03.1, and nvMolKit is available via <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">nvmolkit</span></code>.</p>
 </section>
-<section id="id15">
-<h3>Contributors<a class="headerlink" href="#id15" title="Link to this heading">#</a></h3>
+<section id="id23">
+<h3>Contributors<a class="headerlink" href="#id23" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Kevin Boyd (&#64;scal444)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
@@ -579,8 +659,8 @@
 <li><p>Andrei Volgin (&#64;volgin)</p></li>
 </ul>
 </section>
-<section id="id16">
-<h3>Features<a class="headerlink" href="#id16" title="Link to this heading">#</a></h3>
+<section id="id24">
+<h3>Features<a class="headerlink" href="#id24" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>GPU-accelerated Torsion Fingerprint Deviation (TFD) for batch all-pairs conformer comparison (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/issues/71">#71</a>)</p></li>
 <li><p>GPU-accelerated pairwise conformer RMSD matrix computation by &#64;volgin</p></li>
@@ -595,8 +675,8 @@
 <li><p>Support for Blackwell and L-class GPUs, including sm_103 SASS for B300</p></li>
 </ul>
 </section>
-<section id="id17">
-<h3>Bug Fixes<a class="headerlink" href="#id17" title="Link to this heading">#</a></h3>
+<section id="id25">
+<h3>Bug Fixes<a class="headerlink" href="#id25" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Fix latent stream-ordering bug in the MMFF/BFGS minimizer that could race with subsequent operations (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/172">#172</a>)</p></li>
 <li><p>Fix <code class="docutils literal notranslate"><span class="pre">int32</span></code> overflow in substructure pair indexing for batches where <code class="docutils literal notranslate"><span class="pre">numTargets</span> <span class="pre">*</span> <span class="pre">numQueries</span></code> exceeds <code class="docutils literal notranslate"><span class="pre">INT32_MAX</span></code>, which previously caused out-of-bounds writes in <code class="docutils literal notranslate"><span class="pre">hasSubstructMatch</span></code> and <code class="docutils literal notranslate"><span class="pre">countSubstructMatches</span></code> (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/issues/169">#169</a>)</p></li>
@@ -604,8 +684,8 @@
 <li><p>Fix empty result handling in substructure search with <code class="docutils literal notranslate"><span class="pre">uniquify</span></code> when all matches were already unique (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/issues/112">#112</a>)</p></li>
 </ul>
 </section>
-<section id="id18">
-<h3>Miscellaneous<a class="headerlink" href="#id18" title="Link to this heading">#</a></h3>
+<section id="id26">
+<h3>Miscellaneous<a class="headerlink" href="#id26" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>pip wheel distribution pipeline (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">nvmolkit</span></code>) with manylinux_2_28 wheels for CPython 3.11-3.14 (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/issues/15">#15</a>)</p></li>
 <li><p>RDKit support range is now 2025.03.1 through 2026.03.1</p></li>
@@ -615,21 +695,21 @@
 </ul>
 </section>
 </section>
-<section id="id19">
-<h2>0.4.0 - 2026-02-23<a class="headerlink" href="#id19" title="Link to this heading">#</a></h2>
-<section id="id20">
-<h3>Summary<a class="headerlink" href="#id20" title="Link to this heading">#</a></h3>
+<section id="id27">
+<h2>0.4.0 - 2026-02-23<a class="headerlink" href="#id27" title="Link to this heading">#</a></h2>
+<section id="id28">
+<h3>Summary<a class="headerlink" href="#id28" title="Link to this heading">#</a></h3>
 <p>nvMolKit 0.4.0 adds GPU-accelerated substructure searching, optional stream control across Python APIs, and enhancements to Butina clustering.</p>
 </section>
-<section id="id21">
-<h3>Contributors<a class="headerlink" href="#id21" title="Link to this heading">#</a></h3>
+<section id="id29">
+<h3>Contributors<a class="headerlink" href="#id29" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Kevin Boyd (&#64;scal444)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
 </ul>
 </section>
-<section id="id22">
-<h3>Features<a class="headerlink" href="#id22" title="Link to this heading">#</a></h3>
+<section id="id30">
+<h3>Features<a class="headerlink" href="#id30" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>GPU-accelerated substructure search with <code class="docutils literal notranslate"><span class="pre">hasSubstructMatch</span></code>, <code class="docutils literal notranslate"><span class="pre">countSubstructMatches</span></code>, and <code class="docutils literal notranslate"><span class="pre">getSubstructMatches</span></code>. Supports batch queries against batch targets with SMARTS-based query molecules.</p></li>
 <li><p>Optional <code class="docutils literal notranslate"><span class="pre">stream</span></code> parameter added to fingerprint generation, similarity, and Butina clustering APIs, enabling explicit CUDA stream control</p></li>
@@ -637,46 +717,46 @@
 <li><p>Butina clustering performance improved by replacing CPU loops with CUDA Graph conditional nodes (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/72">#72</a>)</p></li>
 </ul>
 </section>
-<section id="id23">
-<h3>Bug Fixes<a class="headerlink" href="#id23" title="Link to this heading">#</a></h3>
+<section id="id31">
+<h3>Bug Fixes<a class="headerlink" href="#id31" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Fix data races when torch operations immediately followed nvMolKit calls on the default stream (Issue <a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/issues/84">#84</a>). Operations now correctly use the current stream or an explicit <code class="docutils literal notranslate"><span class="pre">stream</span></code> parameter (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/issues/36">#36</a>).</p></li>
 <li><p>Fix <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> compatibility on some Python versions and rework CUDA target detection (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/68">#68</a>)</p></li>
 </ul>
 </section>
 </section>
-<section id="id24">
-<h2>0.3.0 - 2025-12-12<a class="headerlink" href="#id24" title="Link to this heading">#</a></h2>
-<section id="id25">
-<h3>Summary<a class="headerlink" href="#id25" title="Link to this heading">#</a></h3>
+<section id="id32">
+<h2>0.3.0 - 2025-12-12<a class="headerlink" href="#id32" title="Link to this heading">#</a></h2>
+<section id="id33">
+<h3>Summary<a class="headerlink" href="#id33" title="Link to this heading">#</a></h3>
 <p>nvMolKit 0.3.0 adds Butina clustering support, improved performance to MMFF relaxation and conformer generation, and increased compatibility with libraries and compilers.</p>
 </section>
-<section id="id26">
-<h3>Contributors<a class="headerlink" href="#id26" title="Link to this heading">#</a></h3>
+<section id="id34">
+<h3>Contributors<a class="headerlink" href="#id34" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Kevin Boyd (&#64;scal444)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
 <li><p>Xuangui Huang (&#64;stslxg-nv)</p></li>
 </ul>
 </section>
-<section id="id27">
-<h3>Features<a class="headerlink" href="#id27" title="Link to this heading">#</a></h3>
+<section id="id35">
+<h3>Features<a class="headerlink" href="#id35" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Butina clustering API enabled, using distance matrix input. On an H200 GPU, speedups of 400-1000x can be achieved on datasets up to 60k molecules</p></li>
 <li><p>Improvements to BFGS minimizer. Up to 5x speedup compared to nvMolKit v0.2 on batches of small molecules (&lt;20 atoms), with ~10-20% speedup in the general case. Applies to both MMFF relaxation and conformer generation.</p></li>
 <li><p>Conda-forge releases now support RDKit versions 2024.9.6 to 2025.9.3</p></li>
 </ul>
 </section>
-<section id="id28">
-<h3>Bug Fixes<a class="headerlink" href="#id28" title="Link to this heading">#</a></h3>
+<section id="id36">
+<h3>Bug Fixes<a class="headerlink" href="#id36" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Fixed a bug where synchronizations on the wrong stream could lead to data races in tests (Issue #28)</p></li>
 <li><p>Fixed several areas where a memcpy could go out of scope before completing (Issue #28, Issue #29)</p></li>
 <li><p>Fixed a bug where ETKDG would exit early with small CPU counts due to an incorrect identification of resource mis-configuration (Issue #31)</p></li>
 </ul>
 </section>
-<section id="id29">
-<h3>Miscellaneous<a class="headerlink" href="#id29" title="Link to this heading">#</a></h3>
+<section id="id37">
+<h3>Miscellaneous<a class="headerlink" href="#id37" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>(C++) Added support for CUB/CCCL &gt; v2.8</p></li>
 <li><p>(C++) Added support for externally specified CCCL</p></li>
@@ -684,23 +764,23 @@
 </ul>
 </section>
 </section>
-<section id="id30">
-<h2>0.2.0 - 2025-10-24<a class="headerlink" href="#id30" title="Link to this heading">#</a></h2>
-<section id="id31">
-<h3>Summary<a class="headerlink" href="#id31" title="Link to this heading">#</a></h3>
+<section id="id38">
+<h2>0.2.0 - 2025-10-24<a class="headerlink" href="#id38" title="Link to this heading">#</a></h2>
+<section id="id39">
+<h3>Summary<a class="headerlink" href="#id39" title="Link to this heading">#</a></h3>
 <p>nvMolKit 0.2.0 comes with significant usability and feature-completeness improvements to existing functionality. It is also
 the first release to have a <a class="reference external" href="https://anaconda.org/conda-forge/nvmolkit">conda-forge release</a>.</p>
 </section>
-<section id="id32">
-<h3>Contributors<a class="headerlink" href="#id32" title="Link to this heading">#</a></h3>
+<section id="id40">
+<h3>Contributors<a class="headerlink" href="#id40" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Kevin Boyd (&#64;scal444)</p></li>
 <li><p>Eva Xue (&#64;evasnow1992)</p></li>
 <li><p>Ignacio Pickering (&#64;ignaciojpickering)</p></li>
 </ul>
 </section>
-<section id="id33">
-<h3>Features<a class="headerlink" href="#id33" title="Link to this heading">#</a></h3>
+<section id="id41">
+<h3>Features<a class="headerlink" href="#id41" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Add memory-segmented cross-similarity code, enabling larger datasets on systems with limited GPU memory (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/13">#13</a>)</p></li>
 <li><p>Support conformer deduplication in ETKDG conformer generation (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/14">#14</a>)</p></li>
@@ -708,8 +788,8 @@ the first release to have a <a class="reference external" href="https://anaconda
 <li><p>Enable all combinations of (ET)(K)(DG) in conformer generator (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/17">#17</a>)</p></li>
 </ul>
 </section>
-<section id="id34">
-<h3>Bug Fixes<a class="headerlink" href="#id34" title="Link to this heading">#</a></h3>
+<section id="id42">
+<h3>Bug Fixes<a class="headerlink" href="#id42" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Fix compilation error on C++ build with target=native on Hopper architecture GPUs. (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/6">#6</a>)</p></li>
 <li><p>Fix lack of device-set cleanup in multi-GPU code (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/8">#8</a>)</p></li>
@@ -718,17 +798,17 @@ the first release to have a <a class="reference external" href="https://anaconda
 <li><p>Fix crash in most multithreaded APIs whenever exceptions are thrown inside of OpenMP loop. Exceptions now properly propagated to python (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/18">#18</a>)</p></li>
 </ul>
 </section>
-<section id="id35">
-<h3>Miscellaneous<a class="headerlink" href="#id35" title="Link to this heading">#</a></h3>
+<section id="id43">
+<h3>Miscellaneous<a class="headerlink" href="#id43" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Removed unsupported Bulk Similarity APIs (<a class="reference external" href="https://github.com/NVIDIA-Digital-Bio/nvMolKit/pull/12">#12</a>)</p></li>
 </ul>
 </section>
 </section>
-<section id="id36">
-<h2>0.0.1  2025-09-09<a class="headerlink" href="#id36" title="Link to this heading">#</a></h2>
-<section id="id37">
-<h3>Summary<a class="headerlink" href="#id37" title="Link to this heading">#</a></h3>
+<section id="id44">
+<h2>0.0.1  2025-09-09<a class="headerlink" href="#id44" title="Link to this heading">#</a></h2>
+<section id="id45">
+<h3>Summary<a class="headerlink" href="#id45" title="Link to this heading">#</a></h3>
 <p>Initial release of nvMolKit. Features include:</p>
 <ul class="simple">
 <li><p>Morgan Fingerprints</p></li>
@@ -768,7 +848,7 @@ the first release to have a <a class="reference external" href="https://anaconda
 
 
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -780,7 +860,7 @@ the first release to have a <a class="reference external" href="https://anaconda
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.7.0 - 2026-10-15</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.8.0 - 2026-12-01</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#contributors">Contributors</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#features">Features</a></li>
@@ -790,54 +870,64 @@ the first release to have a <a class="reference external" href="https://anaconda
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#miscellaneous">Miscellaneous</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.6.0 - 2026-08-13</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.7.0 - 2026-10-15</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Summary</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Contributors</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Bug Fixes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Miscellaneous</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Performance Improvements</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Breaking Changes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Miscellaneous</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">0.5.1 - 2026-06-24</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Summary</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Contributors</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Bug Fixes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Miscellaneous</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">0.6.0 - 2026-08-13</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Contributors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Miscellaneous</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">0.5.0 - 2026-05-13</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Summary</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Contributors</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Bug Fixes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Miscellaneous</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">0.5.1 - 2026-06-24</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Contributors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Miscellaneous</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">0.4.0 - 2026-02-23</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Summary</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Contributors</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">Bug Fixes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">0.5.0 - 2026-05-13</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id23">Contributors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">Miscellaneous</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id24">0.3.0 - 2025-12-12</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id25">Summary</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id26">Contributors</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id28">Bug Fixes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id29">Miscellaneous</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id27">0.4.0 - 2026-02-23</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id28">Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id29">Contributors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id30">Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id31">Bug Fixes</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id30">0.2.0 - 2025-10-24</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id31">Summary</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id32">Contributors</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">Features</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">Bug Fixes</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">Miscellaneous</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id32">0.3.0 - 2025-12-12</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id33">Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id34">Contributors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id35">Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id36">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Miscellaneous</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id36">0.0.1  2025-09-09</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id37">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id38">0.2.0 - 2025-10-24</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id39">Summary</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id40">Contributors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id41">Features</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id42">Bug Fixes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id43">Miscellaneous</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id44">0.0.1  2025-09-09</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id45">Summary</a></li>
 </ul>
 </li>
 </ul>
@@ -858,8 +948,8 @@ the first release to have a <a class="reference external" href="https://anaconda
   
 
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
 
   <footer class="bd-footer">

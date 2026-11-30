@@ -39,6 +39,12 @@ Similarity Calculations
    similarity.CosineMetric
    similarity.AAPMetric
 
+.. autosummary::
+   :toctree: generated/
+   :template: class_template.rst
+
+   similarity.FingerprintSearchIndex
+
 
 ETKDG Conformer Generation
 --------------------------
@@ -92,6 +98,8 @@ Clustering
    clustering.fused_butina
    clustering.dise
    clustering.fused_dise
+   clustering.bitbirch
+   clustering.kmeans
 
 .. autosummary::
    :toctree: generated/
@@ -99,6 +107,7 @@ Clustering
 
    clustering.OutputMode
    clustering.ClusterDeviceResult
+   clustering.KMeansResult
 
 Diversity Selection
 -------------------
@@ -178,6 +187,7 @@ Conformer RMSD
    descriptors3d.MomentOptions
    descriptors3d.WhimOptions
    descriptors3d.GetawayOptions
+   descriptors3d.DclvOptions
 
 Torsion Fingerprint Deviation (TFD)
 -----------------------------------
