@@ -4,7 +4,7 @@
 
 ### Summary
 
-nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nearest-neighbor search over fingerprints with `FingerprintSearchIndex`. It also adds support for RDKit 2026.09 in ETKDG conformer generation, including the ETKDGv4 preset and RDKit's all-in-one refinement, and adds DCLV surface and volume properties and EEM partial charges to the 3D descriptor API. The release includes many bug fixes, most of them in substructure search, conformer generation, and multi-GPU use. This release supports RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2. It does not support RDKit 2026.09.1, whose installed development headers are incomplete ([rdkit/rdkit#9700](https://github.com/rdkit/rdkit/pull/9700)).
+nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nearest-neighbor search over fingerprints with `FingerprintSearchIndex`. It also adds support for RDKit 2026.09 in ETKDG conformer generation, including the ETKDGv4 preset and RDKit's all-in-one refinement, and adds DCLV surface and volume properties and EEM partial charges to the 3D descriptor API. This release supports RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2. It does not support RDKit 2026.09.1, whose installed development headers are incomplete ([rdkit/rdkit#9700](https://github.com/rdkit/rdkit/pull/9700)).
 
 ### Contributors
 - Bradley Worley (@geekysuavo)
