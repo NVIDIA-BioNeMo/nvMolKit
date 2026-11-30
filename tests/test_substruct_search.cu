@@ -1179,6 +1179,21 @@ TEST_P(SubstructureSearchTest, ImpossibleAtomConstraint) {
   }
 }
 
+TEST_P(SubstructureSearchTest, ImpossibleElementConstraint) {
+  // Two different elements in an AND are contradictory, whichever form each takes
+  for (const auto& query : {"[C&N]", "[N&C]", "[#6;N]", "[C&Cl]"}) {
+    std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
+    std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;
+
+    parseMolecules({"CCN(C)Cl"}, {query}, targetMols, queryMols);
+
+    SubstructSearchResults results;
+    getSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), results, algorithm(), stream_.stream());
+
+    EXPECT_EQ(results.matchCount(0, 0), 0) << "Impossible element constraint " << query << " should never match";
+  }
+}
+
 TEST_P(SubstructureSearchTest, ImpossibleChargeConstraint) {
   // [OX1;+0;-1] has charge +0 AND charge -1 in an AND, which is contradictory
   const std::string query = "[OX1;+0;-1]";
