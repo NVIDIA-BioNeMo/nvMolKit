@@ -1226,8 +1226,7 @@ TEST_P(SubstructureSearchTest, ValenceQueryAtoms) {
 
   for (size_t t = 0; t < targetMols.size(); ++t) {
     for (size_t q = 0; q < queryMols.size(); ++q) {
-      const auto rdkitMatches = getRDKitSubstructMatches(*targetMols[t], *queryMols[q], false);
-      EXPECT_EQ(results.matchCount(t, q), static_cast<int>(rdkitMatches.size())) << "target " << t << ", query " << q;
+      expectMatchesRDKit(results, *targetMols[t], *queryMols[q], static_cast<int>(t), static_cast<int>(q));
     }
   }
 }
