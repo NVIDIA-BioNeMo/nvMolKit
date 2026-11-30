@@ -530,6 +530,17 @@ def test_embed_molecules_random_coords_follow_seed():
     assert abs(confs_by_seed[0][0] - confs_by_seed[42][0]).max() > 0.5
 
 
+def test_embed_molecules_random_coords_unseeded_molecules_start_differently():
+    """Without a seed, two copies of one molecule in a batch do not share starting coordinates, as in RDKit."""
+    mol = Chem.AddHs(Chem.MolFromSmiles("CCCCOC(=O)CCN"))
+    params = rdDistGeom.ETKDGv3()
+    params.randomSeed = -1
+    params.useRandomCoords = True
+    first, second = Chem.Mol(mol), Chem.Mol(mol)
+    embed.EmbedMolecules([first, second], params, confsPerMolecule=1)
+    assert abs(first.GetConformer().GetPositions() - second.GetConformer().GetPositions()).max() > 0.5
+
+
 def test_embed_molecules_allows_large_molecule_interleaved(precision):
     """Ensure a large (>256 atoms) molecule in batch is accepted and embedded."""
     small1 = Chem.AddHs(Chem.MolFromSmiles("CCCCCC"))  # 6 atoms

@@ -132,7 +132,11 @@ void ETKDGCoordGenRDKitStage::execute(ETKDGContext& ctx) {
     // seed sequence keeps every (seed, attempt) pair distinct; minstd_rand seeded directly maps 0 and 1 to one state.
     const unsigned int attemptId =
       attemptIds_.empty() ? static_cast<unsigned int>(molIdx) : static_cast<unsigned int>(attemptIds_[molIdx]);
-    std::seed_seq             seeds{baseSeed_, attemptId};
+    // A fixed seed gives every molecule the same stream for an attempt, as RDKit does. Without a seed, RDKit draws each
+    // molecule from its global source, so the molecule index keeps molecules in this batch from sharing coordinates.
+    std::seed_seq             seeds = params_.randomSeed >= 0 ?
+                                        std::seed_seq{baseSeed_, attemptId} :
+                                        std::seed_seq{baseSeed_, static_cast<unsigned int>(molIdx), attemptId};
     RDKit::rng_type           generator(seeds);
     RDKit::double_source_type rng(generator, distribution);
     for (size_t atomIdx = 0; atomIdx < mols_[molIdx]->getNumAtoms(); ++atomIdx) {
