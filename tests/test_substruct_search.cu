@@ -2102,6 +2102,28 @@ TEST_P(RecursiveSubstructureSearchTest, DeepRecursionDepthFallback) {
       << "Target " << t << " should match RDKit results via fallback";
   }
 }
+
+TEST_P(RecursiveSubstructureSearchTest, DeepRecursionNegatedFallback) {
+  std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
+  std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;
+
+  // Negated recursive terms over 4 nested levels
+  parseMolecules({"CC", "CCCCO"},
+                 {"[C;!$([#6;$([#6;$([#6;$([#6])])])])]", "[!$(C[$(C[$(C[$(CO)])])])]"},
+                 targetMols,
+                 queryMols);
+
+  SubstructSearchResults results;
+  getSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), results, algorithm(), stream_.stream());
+
+  for (int t = 0; t < results.numTargets; ++t) {
+    for (int q = 0; q < results.numQueries; ++q) {
+      auto rdkitMatches = getRDKitSubstructMatches(*targetMols[t], *queryMols[q], false);
+      EXPECT_EQ(results.matchCount(t, q), static_cast<int>(rdkitMatches.size())) << "Target " << t << ", Query " << q;
+    }
+  }
+}
+
 TEST_P(RecursiveSubstructureSearchTest, DeepRecursionMixedWithNormalQueries) {
   std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
   std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;
