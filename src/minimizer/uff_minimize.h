@@ -66,7 +66,7 @@ struct UFFMinimizeResult {
 //!             conformer; that conformer is only consulted for force-field construction (e.g.
 //!             special-case hybridization checks) - the actual starting coordinates come from
 //!             @p deviceInput.
-//! \param maxIters Maximum BFGS iterations.
+//! \param maxIters Maximum BFGS iterations. Negative means no limit, as in RDKit.
 //! \param gradTol Gradient convergence tolerance.
 //! \param vdwThresholds Per-molecule VDW cutoff distances.
 //! \param ignoreInterfragInteractions Per-molecule interfragment interaction flags.
@@ -102,7 +102,7 @@ UFFMinimizeResult UFFMinimizeMoleculesConfs(
 //! \brief Minimize UFF energies with FIRE 2.0 and report per-conformer convergence.
 //! \param mols Molecules whose conformers provide the initial coordinates. In
 //!             RDKIT_CONFORMERS mode, optimized coordinates are written back in place.
-//! \param maxIters Maximum FIRE iterations.
+//! \param maxIters Maximum FIRE iterations. Negative means no limit, as in RDKit.
 //! \param fireOptions FIRE integration and convergence settings. A conformer converges when
 //!                    its gradient norm satisfies @ref FireOptions::gradTol. The UFF wrapper
 //!                    uses the batched backend and can additionally use energy-plateau detection.

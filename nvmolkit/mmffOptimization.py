@@ -89,7 +89,8 @@ def MMFFOptimizeMoleculesConfs(
     Args:
         molecules: List of RDKit molecules to optimize. Each molecule should have
                   conformers already generated.
-        maxIters: Maximum number of BFGS optimization iterations (default: 200)
+        maxIters: Maximum number of BFGS optimization iterations (default: 200).
+            A negative value means no limit, as in RDKit.
         properties: RDKit ``MMFFMolProperties`` object, a per-molecule sequence
             of those objects, or ``None`` to use default MMFF94 settings.
         nonBondedThreshold: Radius threshold used to exclude long-range

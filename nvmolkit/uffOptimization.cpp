@@ -88,7 +88,7 @@ BOOST_PYTHON_MODULE(_uffOptimization) {
     "\n"
     "Args:\n"
     "    molecules: List of RDKit molecules to optimize\n"
-    "    maxIters: Maximum number of optimization iterations (default: 1000)\n"
+    "    maxIters: Maximum number of optimization iterations (default: 1000); negative means no limit\n"
     "    vdwThresholds: Per-molecule van der Waals thresholds\n"
     "    ignoreInterfragInteractions: Per-molecule interfragment interaction flags\n"
     "    hardwareOptions: BatchHardwareOptions object with hardware settings\n"

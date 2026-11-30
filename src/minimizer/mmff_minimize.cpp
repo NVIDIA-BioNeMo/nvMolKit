@@ -97,7 +97,7 @@ std::vector<std::vector<double>> MMFFOptimizeMoleculesConfsBfgs(std::vector<RDKi
 }
 
 MMFFMinimizeResult MMFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>&                                  mols,
-                                              const int                                                    maxIters,
+                                              const int                                                    maxItersIn,
                                               const double                                                 gradTol,
                                               const std::vector<MMFFProperties>&                           properties,
                                               const std::vector<ForceFieldConstraints::PerMolConstraints>& constraints,
@@ -108,6 +108,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>&       
                                               const DeviceCoordResult*                                     deviceInput,
                                               PrecisionMode                                                precision) {
   ScopedNvtxRange fullRange("BFGS MMFF Minimize Molecules Confs");
+  const int       maxIters = resolveIterationLimit(maxItersIn);
 
   if (properties.size() != mols.size()) {
     throw std::invalid_argument("Expected one MMFFProperties entry per molecule");
@@ -420,7 +421,7 @@ std::vector<std::vector<double>> MMFFOptimizeMoleculesConfsBfgs(std::vector<RDKi
 
 MMFFMinimizeResult MMFFMinimizeMoleculesConfsFire(
   std::vector<RDKit::ROMol*>&                                  mols,
-  const int                                                    maxIters,
+  const int                                                    maxItersIn,
   const FireOptions&                                           fireOptions,
   const std::vector<MMFFProperties>&                           propertiesIn,
   const std::vector<ForceFieldConstraints::PerMolConstraints>& constraints,
@@ -430,6 +431,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfsFire(
   int                                                          targetGpu,
   PrecisionMode                                                precision) {
   ScopedNvtxRange fullRange("FIRE MMFF Minimize Molecules Confs");
+  const int       maxIters = resolveIterationLimit(maxItersIn);
 
   std::vector<MMFFProperties> properties = propertiesIn;
   if (properties.empty()) {
