@@ -2116,10 +2116,20 @@ TEST_P(RecursiveSubstructureSearchTest, DeepRecursionNegatedFallback) {
   SubstructSearchResults results;
   getSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), results, algorithm(), stream_.stream());
 
+  HasSubstructMatchResults boolResults;
+  hasSubstructMatch(getRawPtrs(targetMols), getRawPtrs(queryMols), boolResults, algorithm(), stream_.stream());
+
+  std::vector<int> counts;
+  countSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), counts, algorithm(), stream_.stream());
+  ASSERT_EQ(counts.size(), targetMols.size() * queryMols.size());
+
   for (int t = 0; t < results.numTargets; ++t) {
     for (int q = 0; q < results.numQueries; ++q) {
       auto rdkitMatches = getRDKitSubstructMatches(*targetMols[t], *queryMols[q], false);
       EXPECT_EQ(results.matchCount(t, q), static_cast<int>(rdkitMatches.size())) << "Target " << t << ", Query " << q;
+      EXPECT_EQ(boolResults.matches(t, q), !rdkitMatches.empty()) << "Target " << t << ", Query " << q;
+      EXPECT_EQ(counts[t * results.numQueries + q], static_cast<int>(rdkitMatches.size()))
+        << "Target " << t << ", Query " << q;
     }
   }
 }
