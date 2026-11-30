@@ -1475,6 +1475,11 @@ def test_bond_query_expressions_match_like_rdkit(algorithm):
         "C!@,!-C",
         "C=;@,!@C",
         "C!~C",
+        "C/C=C/C",
+        "C/C=C\\C",
+        "[$(C-!@C)]",
+        "[$(C=,#C)]C",
+        "[!$(C!-;@C)]",
     ]
     targets = [Chem.MolFromSmiles(smiles) for smiles in _BOND_QUERY_TARGETS]
     queries = [Chem.MolFromSmarts(pattern) for pattern in smarts]

@@ -1391,7 +1391,7 @@ uint32_t bondTypeMatchBits(const int bondType) {
 /**
  * @brief Evaluate a bond query tree into a match mask.
  *
- * The mask has the layout of buildQueryBondMatchMask: bit t for a non-ring bond of type t,
+ * The mask has the QueryAtomBonds::matchMask layout: bit t for a non-ring bond of type t,
  * bit 16 + t for a ring bond of type t.
  */
 uint32_t evaluateBondQuery(const RDKit::Bond::QUERYBOND_QUERY* query) {
@@ -1441,7 +1441,12 @@ uint32_t queryBondMatchMask(const RDKit::Bond* bond) {
   if (bond->hasQuery() && bond->getQuery() != nullptr) {
     return evaluateBondQuery(bond->getQuery());
   }
-  return buildQueryBondMatchMask(static_cast<uint8_t>(bond->getBondType()), BondQueryNone, 0);
+  // A plain bond matches its own type in either ring state; UNSPECIFIED (0) matches any bond.
+  const auto bondType = static_cast<unsigned>(bond->getBondType());
+  if (bondType == 0) {
+    return 0xFFFFFFFFu;
+  }
+  return bondType < 16 ? (1u << bondType) | (1u << (bondType + 16)) : 0u;
 }
 
 /**

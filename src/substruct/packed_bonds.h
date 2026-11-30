@@ -20,22 +20,6 @@
 
 namespace nvMolKit {
 
-/**
- * @brief Flags for bond query matching.
- *
- * Bonds can have queries like `-&!@` (single AND not ring bond).
- */
-enum BondQueryFlags : uint8_t {
-  BondQueryNone             = 0,
-  BondQueryIsRingBond       = 1 << 0,  ///< Bond must be in a ring (@)
-  BondQueryNotRingBond      = 1 << 1,  ///< Bond must NOT be in a ring (!@)
-  BondQuerySingleOrAromatic = 1 << 2,  ///< SingleOrAromaticBond query (matches single or aromatic only)
-  BondQueryDoubleOrAromatic = 1 << 3,  ///< DoubleOrAromaticBond query (matches double or aromatic only)
-  BondQueryAromaticOnly     = 1 << 4,  ///< Aromatic bond query (:) - matches aromatic bonds only (type 7 or 12)
-  BondQueryNeverMatches     = 1 << 5,  ///< Impossible constraint (e.g., single AND aromatic)
-  BondQueryUseBondMask      = 1 << 6,  ///< Use allowedBondTypes bitmask for arbitrary OR patterns
-};
-
 constexpr int     kMaxBondsPerAtom = 8;
 constexpr uint8_t kNoNeighbor      = 0xFF;
 
@@ -91,16 +75,6 @@ using QueryAtomBonds = QueryAtomBondsT<kMaxBondsPerAtom>;
 inline uint8_t packTargetBondInfo(uint8_t bondType, bool isInRing) {
   return (bondType & 0x0F) | (isInRing ? 0x10 : 0);
 }
-
-/**
- * @brief Build query bond match mask from bond query parameters.
- *
- * @param queryBondType Bond type to match (0 = any)
- * @param queryFlags BondQueryFlags bitmask
- * @param allowedBondTypes Bitmask of allowed types (when BondQueryUseBondMask set)
- * @return 32-bit combined match mask
- */
-uint32_t buildQueryBondMatchMask(uint8_t queryBondType, uint8_t queryFlags, uint16_t allowedBondTypes);
 
 }  // namespace nvMolKit
 
