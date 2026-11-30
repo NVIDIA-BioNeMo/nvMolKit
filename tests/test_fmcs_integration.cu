@@ -969,6 +969,28 @@ TEST(FMCSFallback, Size128RejectedWhenGpuRequired) {
   EXPECT_THROW((void)nvMolKit::findMCSBatch(mols, pairs, nullptr, params), std::runtime_error);
 }
 
+TEST(FMCSFallback, MappingHonorsFormalChargeMatching) {
+  auto small = std::unique_ptr<RDKit::ROMol>(RDKit::SmilesToMol("CC[O-]"));
+  auto large = std::unique_ptr<RDKit::ROMol>(RDKit::SmilesToMol("OCCN" + std::string(124, 'C') + "NCC[O-]"));
+  ASSERT_NE(small, nullptr);
+  ASSERT_NE(large, nullptr);
+
+  const std::vector<const RDKit::ROMol*> mols{small.get(), large.get()};
+  const std::vector<MCSPair>             pairs{
+                {0, 1}
+  };
+  MCSParameters params;
+  params.atomCompareParameters.matchFormalCharge = true;
+
+  const auto results = nvMolKit::findMCSBatch(mols, pairs, nullptr, params);
+  ASSERT_EQ(results.size(), 1u);
+  EXPECT_EQ(results[0].source, MCSResultSource::RDKitFallback);
+  ASSERT_EQ(results[0].atomMapping.size(), 3u);
+  for (const auto& [atomAIdx, atomBIdx] : results[0].atomMapping) {
+    EXPECT_EQ(small->getAtomWithIdx(atomAIdx)->getFormalCharge(), large->getAtomWithIdx(atomBIdx)->getFormalCharge());
+  }
+}
+
 constexpr RingConfig kNoRing{false, false, "NoRing"};
 
 std::string integrationParamName(const ::testing::TestParamInfo<FmcsIntegrationParams>& info) {

@@ -318,28 +318,42 @@ MCSResult runRDKitFallback(const RDKit::ROMol& molA, const RDKit::ROMol& molB, c
     return result;
   }
 
+  // The query does not encode valence or formal charge, so when those are compared the embedding in B is
+  // chosen against each embedding in A until one pair satisfies them.
+  const bool comparesValence = params.atomCompareParameters.matchValences;
+  const bool comparesCharge  = params.atomCompareParameters.matchFormalCharge;
+
   RDKit::SubstructMatchParameters matchParams;
-  matchParams.uniquify   = false;
-  matchParams.maxMatches = 1;
+  matchParams.uniquify = false;
+  if (!comparesValence && !comparesCharge) {
+    matchParams.maxMatches = 1;
+  }
   const auto matchesA    = RDKit::SubstructMatch(molA, *rdResult.QueryMol, matchParams);
-  const auto matchesB    = RDKit::SubstructMatch(molB, *rdResult.QueryMol, matchParams);
-  if (matchesA.empty() || matchesB.empty()) {
-    return result;
-  }
-
-  std::vector<int> queryToA(rdResult.QueryMol->getNumAtoms(), -1);
-  std::vector<int> queryToB(rdResult.QueryMol->getNumAtoms(), -1);
-  for (const auto& [queryAtomIdx, targetAtomIdx] : matchesA.front()) {
-    queryToA[static_cast<size_t>(queryAtomIdx)] = targetAtomIdx;
-  }
-  for (const auto& [queryAtomIdx, targetAtomIdx] : matchesB.front()) {
-    queryToB[static_cast<size_t>(queryAtomIdx)] = targetAtomIdx;
-  }
-
-  for (size_t queryIdx = 0; queryIdx < queryToA.size(); ++queryIdx) {
-    if (queryToA[queryIdx] >= 0 && queryToB[queryIdx] >= 0) {
-      result.atomMapping.emplace_back(queryToA[queryIdx], queryToB[queryIdx]);
+  matchParams.maxMatches = 1;
+  for (const auto& matchA : matchesA) {
+    matchParams.extraFinalCheck = [&](const RDKit::ROMol&, const auto& matchB) {
+      for (const auto& [queryAtomIdx, atomAIdx] : matchA) {
+        const auto* atomA = molA.getAtomWithIdx(static_cast<unsigned int>(atomAIdx));
+        const auto* atomB = molB.getAtomWithIdx(matchB[static_cast<size_t>(queryAtomIdx)]);
+        if ((comparesValence && atomA->getTotalValence() != atomB->getTotalValence()) ||
+            (comparesCharge && atomA->getFormalCharge() != atomB->getFormalCharge())) {
+          return false;
+        }
+      }
+      return true;
+    };
+    const auto matchesB = RDKit::SubstructMatch(molB, *rdResult.QueryMol, matchParams);
+    if (matchesB.empty()) {
+      continue;
     }
+    std::vector<int> queryToB(rdResult.QueryMol->getNumAtoms(), -1);
+    for (const auto& [queryAtomIdx, atomBIdx] : matchesB.front()) {
+      queryToB[static_cast<size_t>(queryAtomIdx)] = atomBIdx;
+    }
+    for (const auto& [queryAtomIdx, atomAIdx] : matchA) {
+      result.atomMapping.emplace_back(atomAIdx, queryToB[static_cast<size_t>(queryAtomIdx)]);
+    }
+    break;
   }
   fillResultBondMapping(molA, molB, result.atomMapping, result.bondMapping);
   return result;
