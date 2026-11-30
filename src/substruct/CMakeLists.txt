@@ -13,12 +13,10 @@
 # License for the specific language governing permissions and limitations under
 # the License.
 
-add_library(packed_bonds packed_bonds.cpp)
-
 add_library(molecules molecules.cpp)
 target_link_libraries(
   molecules
-  PUBLIC device_vector flatBitVect OpenMP::OpenMP_CXX packed_bonds device
+  PUBLIC device_vector flatBitVect OpenMP::OpenMP_CXX device
   PRIVATE ${RDKit_LIBS} nvtx openmp_helpers)
 
 add_library(substruct_kernels substruct_kernels.cu)
