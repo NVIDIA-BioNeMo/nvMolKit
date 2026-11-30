@@ -10,6 +10,7 @@ nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nea
 - Bradley Worley (@geekysuavo)
 - Eva Xue (@evasnow1992)
 - Kevin Boyd (@scal444)
+- Siddhardha Nanda (@SID-6921)
 
 ### Features
 - BitBIRCH clustering of fingerprints with `nvmolkit.clustering.bitbirch`, with optional cluster centroids ([#321](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/321))
@@ -49,6 +50,7 @@ nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nea
 - Fix Morgan fingerprints and chunked cross-similarity running worker threads on GPU 0 or an unset device instead of the caller's GPU ([#416](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/416))
 - Fix a Morgan fingerprint worker error freeing the output buffer while other workers were still writing to it, which could corrupt later allocations ([#414](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/414))
 - Fix the first valid call after a CUDA error, such as out-of-memory, failing with that earlier error ([#403](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/403))
+- Fix `Device3DResult.dense()` failing with a CUDA index error when a molecule's conformer indices had gaps, as when some conformers were dropped ([#454](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/454))
 
 ### Miscellaneous
 - Python wheels are smaller, because CUDA kernels are no longer duplicated across extension modules ([#390](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/390))
