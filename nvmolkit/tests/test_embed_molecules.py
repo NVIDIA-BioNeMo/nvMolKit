@@ -397,6 +397,10 @@ def test_embed_molecules_invalid_input():
     with pytest.raises(ValueError, match="Molecule at index 0 is None"):
         embed.EmbedMolecules([None], params)
 
+    mol = Chem.AddHs(Chem.MolFromSmiles("CCO"))
+    with pytest.raises(ValueError, match="Thread count must be positive"):
+        embed.EmbedMolecules([mol], params, hardwareOptions=HardwareOptions(preprocessingThreads=-2))
+
 
 @pytest.mark.parametrize("rand_neg_eig", [False, True])
 def test_embed_molecules_eigenvalue_initialization(rand_neg_eig):

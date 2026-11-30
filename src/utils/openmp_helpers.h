@@ -44,8 +44,8 @@ class OpenMPExceptionRegistry {
   std::exception_ptr exception_;
 };
 
-//! Resolve a caller's CPU thread count: -1 selects every available OpenMP thread; other values must be
-//! positive. @throws std::invalid_argument for 0 or values below -1.
+//! Resolve a caller's CPU thread count: 0 and -1 select every available OpenMP thread; other values must be
+//! positive. @throws std::invalid_argument for values below -1.
 int resolveNumThreads(int requested);
 
 }  // namespace detail
