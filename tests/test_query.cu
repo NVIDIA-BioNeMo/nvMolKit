@@ -355,6 +355,16 @@ TEST(QueryCompositeTest, ExcessiveOrBranchesThrows) {
   EXPECT_THROW(nvMolKit::addQueryToBatch(mol.get(), batch), std::runtime_error);
 }
 
+TEST(QueryCompositeTest, OutOfRangeNumericQueryThrows) {
+  for (const char* smarts : {"[#256]", "[H256]", "[R16]", "[r256]", "[v256]", "[D64]", "[X256]"}) {
+    auto mol = makeQuery(smarts);
+    ASSERT_NE(mol, nullptr);
+
+    MoleculesHost batch;
+    EXPECT_THROW(nvMolKit::addQueryToBatch(mol.get(), batch), std::runtime_error) << smarts;
+  }
+}
+
 TEST(QueryCompositeTest, FragmentQueryThrows) {
   auto mol = makeQuery("C.C");
   ASSERT_NE(mol, nullptr);

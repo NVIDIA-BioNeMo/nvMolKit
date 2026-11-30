@@ -925,15 +925,27 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
     return false;
   };
 
+  // A value wider than its packed field would wrap to a different value that real atoms can have.
+  auto storableValue = [&](const char* name, int maxVal) {
+    const int val = eqQuery->getVal();
+    if (val > maxVal) {
+      throw std::runtime_error(std::string(name) + " query value " + std::to_string(val) +
+                               " exceeds maximum storable value of " + std::to_string(maxVal));
+    }
+    return val;
+  };
+
   if (desc == "AtomAtomicNum") {
-    if (!checkConflict(AtomQueryAtomicNum, packed.atomicNum(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Atomic number", 255);
+    if (!checkConflict(AtomQueryAtomicNum, packed.atomicNum(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryAtomicNum;
-      packed.setAtomicNum(eqQuery->getVal());
+      packed.setAtomicNum(val);
     }
   } else if (desc == "AtomHCount") {
-    if (!checkConflict(AtomQueryNumExplicitHs, packed.numExplicitHs(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("H count", 255);
+    if (!checkConflict(AtomQueryNumExplicitHs, packed.numExplicitHs(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryNumExplicitHs;
-      packed.setNumExplicitHs(eqQuery->getVal());
+      packed.setNumExplicitHs(val);
     }
   } else if (desc == "AtomFormalCharge") {
     if (!checkConflict(AtomQueryFormalCharge, packed.formalCharge(), static_cast<int8_t>(eqQuery->getVal()))) {
@@ -952,6 +964,7 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
       flags |= AtomQueryIsInRing;
       packed.setIsInRing(true);
     } else {
+      storableValue("Ring count", AtomDataPacked::kMax4BitValue);
       if (!checkConflict(AtomQueryNumRings, packed.numRings(), static_cast<uint8_t>(val))) {
         flags |= AtomQueryNumRings;
         packed.setNumRings(val);
@@ -962,9 +975,10 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
     flags |= AtomQueryIsInRing;
     packed.setIsInRing(true);
   } else if (desc == "AtomMinRingSize") {
-    if (!checkConflict(AtomQueryMinRingSize, packed.minRingSize(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Smallest ring size", 255);
+    if (!checkConflict(AtomQueryMinRingSize, packed.minRingSize(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryMinRingSize;
-      packed.setMinRingSize(eqQuery->getVal());
+      packed.setMinRingSize(val);
     }
   } else if (desc == "AtomNumRadicalElectrons") {
     if (!checkConflict(AtomQueryNumRadicalElectrons,
@@ -974,9 +988,10 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
       packed.setNumRadicalElectrons(eqQuery->getVal());
     }
   } else if (desc == "AtomTotalValence") {
-    if (!checkConflict(AtomQueryTotalValence, packed.totalValence(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Total valence", 255);
+    if (!checkConflict(AtomQueryTotalValence, packed.totalValence(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryTotalValence;
-      packed.setTotalValence(eqQuery->getVal());
+      packed.setTotalValence(val);
     }
   } else if (desc == "AtomRingBondCount") {
     int val = eqQuery->getVal();
@@ -1022,16 +1037,16 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
       packed.setIsotope(static_cast<uint8_t>(isotope));
     }
   } else if (desc == "AtomExplicitDegree") {
-    if (!checkConflict(AtomQueryDegree, packed.degree(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Degree", AtomDataPacked::kDegreeMask);
+    if (!checkConflict(AtomQueryDegree, packed.degree(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryDegree;
-      packed.setDegree(eqQuery->getVal());
+      packed.setDegree(val);
     }
   } else if (desc == "AtomTotalDegree") {
-    if (!checkConflict(AtomQueryTotalConnectivity,
-                       packed.totalConnectivity(),
-                       static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Total connectivity", 255);
+    if (!checkConflict(AtomQueryTotalConnectivity, packed.totalConnectivity(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryTotalConnectivity;
-      packed.setTotalConnectivity(eqQuery->getVal());
+      packed.setTotalConnectivity(val);
     }
   } else {
     AtomQuery flag = atomQueryFromDescription(desc);
