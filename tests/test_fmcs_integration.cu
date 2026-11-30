@@ -991,6 +991,32 @@ TEST(FMCSFallback, MappingHonorsFormalChargeMatching) {
   }
 }
 
+TEST(FMCSFallback, ChargeMatchingSkipsManyIncompatibleEmbeddings) {
+  std::string smiles;
+  for (int i = 0; i < 1000; ++i) {
+    smiles += "O.";
+  }
+  auto waters    = std::unique_ptr<RDKit::ROMol>(RDKit::SmilesToMol(smiles + "[OH-]"));
+  auto hydroxide = std::unique_ptr<RDKit::ROMol>(RDKit::SmilesToMol("[OH-]"));
+  ASSERT_NE(waters, nullptr);
+  ASSERT_NE(hydroxide, nullptr);
+
+  const std::vector<const RDKit::ROMol*> mols{waters.get(), hydroxide.get()};
+  const std::vector<MCSPair>             pairs{
+                {0, 1}
+  };
+  MCSParameters params;
+  params.atomCompareParameters.matchFormalCharge = true;
+
+  const auto results = nvMolKit::findMCSBatch(mols, pairs, nullptr, params);
+  ASSERT_EQ(results.size(), 1u);
+  EXPECT_EQ(results[0].source, MCSResultSource::RDKitFallback);
+  ASSERT_EQ(results[0].atomMapping.size(), 1u);
+  const auto [atomAIdx, atomBIdx] = results[0].atomMapping[0];
+  EXPECT_EQ(waters->getAtomWithIdx(atomAIdx)->getFormalCharge(),
+            hydroxide->getAtomWithIdx(atomBIdx)->getFormalCharge());
+}
+
 constexpr RingConfig kNoRing{false, false, "NoRing"};
 
 std::string integrationParamName(const ::testing::TestParamInfo<FmcsIntegrationParams>& info) {

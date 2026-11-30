@@ -318,42 +318,55 @@ MCSResult runRDKitFallback(const RDKit::ROMol& molA, const RDKit::ROMol& molB, c
     return result;
   }
 
-  // The query does not encode valence or formal charge, so when those are compared the embedding in B is
-  // chosen against each embedding in A until one pair satisfies them.
   const bool comparesValence = params.atomCompareParameters.matchValences;
   const bool comparesCharge  = params.atomCompareParameters.matchFormalCharge;
 
   RDKit::SubstructMatchParameters matchParams;
-  matchParams.uniquify = false;
-  if (!comparesValence && !comparesCharge) {
-    matchParams.maxMatches = 1;
-  }
-  const auto matchesA    = RDKit::SubstructMatch(molA, *rdResult.QueryMol, matchParams);
+  matchParams.uniquify   = false;
   matchParams.maxMatches = 1;
-  for (const auto& matchA : matchesA) {
-    matchParams.extraFinalCheck = [&](const RDKit::ROMol&, const auto& matchB) {
-      for (const auto& [queryAtomIdx, atomAIdx] : matchA) {
-        const auto* atomA = molA.getAtomWithIdx(static_cast<unsigned int>(atomAIdx));
-        const auto* atomB = molB.getAtomWithIdx(matchB[static_cast<size_t>(queryAtomIdx)]);
-        if ((comparesValence && atomA->getTotalValence() != atomB->getTotalValence()) ||
-            (comparesCharge && atomA->getFormalCharge() != atomB->getFormalCharge())) {
-          return false;
+  std::vector<RDKit::MatchVectType> matchesA;
+  std::vector<RDKit::MatchVectType> matchesB;
+  if (comparesValence || comparesCharge) {
+    // The query does not encode valence or formal charge, so an embedding in A is accepted only together with
+    // an embedding in B whose paired atoms agree on them.
+    auto pairedParams           = matchParams;
+    matchParams.extraFinalCheck = [&](const RDKit::ROMol&, const auto& matchA) {
+      pairedParams.extraFinalCheck = [&](const RDKit::ROMol&, const auto& matchB) {
+        for (size_t queryIdx = 0; queryIdx < matchA.size(); ++queryIdx) {
+          const auto* atomA = molA.getAtomWithIdx(matchA[queryIdx]);
+          const auto* atomB = molB.getAtomWithIdx(matchB[queryIdx]);
+          if ((comparesValence && atomA->getTotalValence() != atomB->getTotalValence()) ||
+              (comparesCharge && atomA->getFormalCharge() != atomB->getFormalCharge())) {
+            return false;
+          }
         }
-      }
-      return true;
+        return true;
+      };
+      matchesB = RDKit::SubstructMatch(molB, *rdResult.QueryMol, pairedParams);
+      return !matchesB.empty();
     };
-    const auto matchesB = RDKit::SubstructMatch(molB, *rdResult.QueryMol, matchParams);
-    if (matchesB.empty()) {
-      continue;
+    matchesA = RDKit::SubstructMatch(molA, *rdResult.QueryMol, matchParams);
+  } else {
+    matchesA = RDKit::SubstructMatch(molA, *rdResult.QueryMol, matchParams);
+    matchesB = RDKit::SubstructMatch(molB, *rdResult.QueryMol, matchParams);
+  }
+  if (matchesA.empty() || matchesB.empty()) {
+    return result;
+  }
+
+  std::vector<int> queryToA(rdResult.QueryMol->getNumAtoms(), -1);
+  std::vector<int> queryToB(rdResult.QueryMol->getNumAtoms(), -1);
+  for (const auto& [queryAtomIdx, targetAtomIdx] : matchesA.front()) {
+    queryToA[static_cast<size_t>(queryAtomIdx)] = targetAtomIdx;
+  }
+  for (const auto& [queryAtomIdx, targetAtomIdx] : matchesB.front()) {
+    queryToB[static_cast<size_t>(queryAtomIdx)] = targetAtomIdx;
+  }
+
+  for (size_t queryIdx = 0; queryIdx < queryToA.size(); ++queryIdx) {
+    if (queryToA[queryIdx] >= 0 && queryToB[queryIdx] >= 0) {
+      result.atomMapping.emplace_back(queryToA[queryIdx], queryToB[queryIdx]);
     }
-    std::vector<int> queryToB(rdResult.QueryMol->getNumAtoms(), -1);
-    for (const auto& [queryAtomIdx, atomBIdx] : matchesB.front()) {
-      queryToB[static_cast<size_t>(queryAtomIdx)] = atomBIdx;
-    }
-    for (const auto& [queryAtomIdx, atomAIdx] : matchA) {
-      result.atomMapping.emplace_back(atomAIdx, queryToB[static_cast<size_t>(queryAtomIdx)]);
-    }
-    break;
   }
   fillResultBondMapping(molA, molB, result.atomMapping, result.bondMapping);
   return result;
