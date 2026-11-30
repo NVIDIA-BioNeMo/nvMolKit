@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.8.0 - 2026-11-19
+## 0.8.0 - 2026-12-01
 
 ### Summary
 
-nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nearest-neighbor search over fingerprints with `FingerprintSearchIndex`. It also adds support for RDKit 2026.09 in ETKDG conformer generation, including the ETKDGv4 preset and RDKit's all-in-one refinement, and adds DCLV surface and volume properties and EEM partial charges to the 3D descriptor API. This release supports RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2. It does not support RDKit 2026.09.1, whose installed development headers are incomplete ([rdkit/rdkit#9700](https://github.com/rdkit/rdkit/pull/9700)).
+nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nearest-neighbor search over fingerprints with `FingerprintSearchIndex`. It also adds support for RDKit 2026.09 in ETKDG conformer generation, including the ETKDGv4 preset and RDKit's all-in-one refinement, and adds DCLV surface and volume properties and EEM partial charges to the 3D descriptor API. The release includes many bug fixes, most of them in substructure search, conformer generation, and multi-GPU use. This release supports RDKit 2025.09.6, 2026.03.1 through 2026.03.6, and 2026.09.2. It does not support RDKit 2026.09.1, whose installed development headers are incomplete ([rdkit/rdkit#9700](https://github.com/rdkit/rdkit/pull/9700)).
 
 ### Contributors
 - Bradley Worley (@geekysuavo)
@@ -24,7 +24,7 @@ nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nea
 ### Performance Improvements
 - Fused Butina clustering is up to 2.4x faster, depending on the dataset ([#385](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/385))
 - GETAWAY 3D descriptors are faster, through a parallel implementation of the leverage clustering behind the ITH and ISH values ([#379](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/379))
-- Python wheels are smaller, because CUDA kernels are no longer duplicated across extension modules ([#390](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/390))
+- DFS substructure search no longer allocates partial-match overflow buffers, which only the GSI algorithm uses, reducing its GPU memory use ([#453](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/453))
 
 ### Breaking Changes
 - On RDKit 2026.09 and later, `EmbedMolecules` raises `ValueError` for `EmbedParameters` settings it does not implement, instead of ignoring them: `embedForceField=MMFF`, `onlyInitialEmbedding=True`, and `initialEmbeddingMode=INTERNAL_COORDINATE_EMBEDDING` ([#384](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/384))
@@ -32,6 +32,27 @@ nvMolKit 0.8.0 adds BitBIRCH clustering, k-means clustering, and exact top-k nea
 ### Bug Fixes
 - Fix AAP similarity always using every CPU core for descriptor generation. The limit is now set with `AAPMetric(num_threads=...)` ([#368](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/368))
 - Fix a crash on Blackwell (sm_100) GPUs in `fused_butina`, and in `fused_leader` and `fused_maxmin` with the AAP metric ([#374](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/374))
+- Fix a substructure query or recursive pattern of 65 to 128 atoms causing every query in the call to return no matches. Queries over the 64-atom limit now raise an error ([#412](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/412))
+- Fix `getSubstructMatches` applying `maxMatches` before removing duplicate matches, which dropped unique matches for symmetric queries. RDKit removes duplicates first ([#413](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/413))
+- Fix SMARTS bond queries combining bond orders with AND, OR, negation, or ring terms (for example `-!:`, `=,#`, `-@,=`, `!@;!=`) giving different matches than RDKit. Unsupported bond queries now raise an error instead of matching any bond ([#429](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/429), [#430](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/430), [#431](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/431))
+- Fix `countSubstructMatches` and `hasSubstructMatch` returning low counts or missed matches when the GSI search ran out of partial-match storage. These pairs now fall back to RDKit, as `getSubstructMatches` already did ([#432](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/432))
+- Fix a substructure query with no atoms hanging the DFS search. It now returns no matches, as in RDKit ([#426](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/426))
+- Fix a possible crash when a recursive SMARTS query was shared by concurrent `SubstructLibrary` searches, or used with RDKit while a search was pending ([#427](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/427))
+- Fix `useRandomCoords=True` in `EmbedMolecules` ignoring `randomSeed`. Starting coordinates now follow the seed ([#411](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/411))
+- Fix `EmbedMolecules` crashing, and TFD batches racing, when the same molecule appears more than once in the input. Both now raise an error naming the repeated positions ([#408](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/408), [#410](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/410))
+- Fix `output=DEVICE` conformer results following batch completion order instead of input order, which made `per_molecule()` and `energies` pair conformers with the wrong entries when a call spanned several batches ([#404](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/404))
+- Fix `BatchedForcefield` position constraints and `relative=True` distance constraints drifting over repeated `minimize()` calls. Their reference is now fixed when the constraint is added, as in RDKit ([#405](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/405))
+- Fix the UFF inversion gradient for three-coordinate P, As, Sb, and Bi, which did not match the energy ([#406](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/406))
+- Fix a TFD batch call terminating the process on a molecule without conformers or ring information. It now raises the same error as a single-molecule call ([#407](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/407))
+- Fix TFD results with `return_type="tensor"` being readable before the GPU had finished writing them ([#409](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/409))
+- Fix `crossTanimotoSimilarity` and the other cross-similarity functions failing when one input has more than 4,194,240 rows ([#415](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/415))
+- Fix Morgan fingerprints and chunked cross-similarity running worker threads on GPU 0 or an unset device instead of the caller's GPU ([#416](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/416))
+- Fix a Morgan fingerprint worker error freeing the output buffer while other workers were still writing to it, which could corrupt later allocations ([#414](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/414))
+- Fix a valid call failing once after an earlier call hit a CUDA error such as out-of-memory ([#403](https://github.com/NVIDIA-BioNeMo/nvMolKit/issues/403))
+
+### Miscellaneous
+- Python wheels are smaller, because CUDA kernels are no longer duplicated across extension modules ([#390](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/390))
+- Python 3.15 wheels for RDKit 2026.09.2 ([#399](https://github.com/NVIDIA-BioNeMo/nvMolKit/pull/399))
 
 ## 0.7.0 - 2026-10-15
 
