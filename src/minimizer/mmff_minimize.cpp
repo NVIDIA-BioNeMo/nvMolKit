@@ -206,12 +206,12 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>&       
                                                                                               exceptionHandler)
   for (size_t batchStart = 0; batchStart < totalConformers; batchStart += effectiveBatchSize) {
     try {
-      std::unordered_map<RDKit::ROMol*, CachedMoleculeData> moleculeCache;
-      ScopedNvtxRange                                       singleBatchRange("OpenMP loop thread");
-      ScopedNvtxRange                                       setupBatchRange("OpenMP loop preprocessing");
-      const int                                             threadId     = omp_get_thread_num();
-      const int                                             executingGpu = ctx.devicesPerThread[threadId];
-      const WithDevice                                      dev(executingGpu);
+      std::unordered_map<size_t, CachedMoleculeData> moleculeCache;
+      ScopedNvtxRange                                singleBatchRange("OpenMP loop thread");
+      ScopedNvtxRange                                setupBatchRange("OpenMP loop preprocessing");
+      const int                                      threadId     = omp_get_thread_num();
+      const int                                      executingGpu = ctx.devicesPerThread[threadId];
+      const WithDevice                               dev(executingGpu);
       const size_t batchEnd = std::min(batchStart + effectiveBatchSize, totalConformers);
 
       std::vector<nvMolKit::ConformerInfo> batchConformers(allConformers.begin() + batchStart,
@@ -241,7 +241,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>&       
         auto*          mol      = confInfo.mol;
         const uint32_t numAtoms = mol->getNumAtoms();
 
-        auto it = moleculeCache.find(mol);
+        auto it = moleculeCache.find(confInfo.molIdx);
         if (it == moleculeCache.end()) {
           ScopedNvtxRange       computeCacheRange("Preprocess single molecule");
           CachedMoleculeData    cached;
@@ -254,7 +254,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>&       
                                                         molProps.nonBondedThreshold,
                                                         /*confId=*/-1,
                                                         molProps.ignoreInterfragInteractions);
-          it                                      = moleculeCache.insert({mol, std::move(cached)}).first;
+          it                                      = moleculeCache.insert({confInfo.molIdx, std::move(cached)}).first;
         }
 
         ScopedNvtxRange addToBatchRange("Add conformer to batch data");
@@ -507,12 +507,12 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfsFire(
                                                                                               exceptionHandler)
   for (size_t batchStart = 0; batchStart < totalConformers; batchStart += effectiveBatchSize) {
     try {
-      std::unordered_map<RDKit::ROMol*, CachedMoleculeData> moleculeCache;
-      ScopedNvtxRange                                       singleBatchRange("OpenMP loop thread");
-      ScopedNvtxRange                                       setupBatchRange("OpenMP loop preprocessing");
-      const int                                             threadId     = omp_get_thread_num();
-      const int                                             executingGpu = ctx.devicesPerThread[threadId];
-      const WithDevice                                      dev(executingGpu);
+      std::unordered_map<size_t, CachedMoleculeData> moleculeCache;
+      ScopedNvtxRange                                singleBatchRange("OpenMP loop thread");
+      ScopedNvtxRange                                setupBatchRange("OpenMP loop preprocessing");
+      const int                                      threadId     = omp_get_thread_num();
+      const int                                      executingGpu = ctx.devicesPerThread[threadId];
+      const WithDevice                               dev(executingGpu);
       const size_t                         batchEnd = std::min(batchStart + effectiveBatchSize, totalConformers);
       std::vector<nvMolKit::ConformerInfo> batchConformers(allConformers.begin() + batchStart,
                                                            allConformers.begin() + batchEnd);
@@ -528,7 +528,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfsFire(
         auto*          mol      = confInfo.mol;
         const uint32_t numAtoms = mol->getNumAtoms();
 
-        auto it = moleculeCache.find(mol);
+        auto it = moleculeCache.find(confInfo.molIdx);
         if (it == moleculeCache.end()) {
           ScopedNvtxRange       computeCacheRange("Preprocess single molecule");
           CachedMoleculeData    cached;
@@ -541,7 +541,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfsFire(
                                                         molProps.nonBondedThreshold,
                                                         /*confId=*/-1,
                                                         molProps.ignoreInterfragInteractions);
-          it                                      = moleculeCache.insert({mol, std::move(cached)}).first;
+          it                                      = moleculeCache.insert({confInfo.molIdx, std::move(cached)}).first;
         }
 
         ScopedNvtxRange addToBatchRange("Add conformer to batch data");

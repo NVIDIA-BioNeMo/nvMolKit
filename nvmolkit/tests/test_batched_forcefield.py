@@ -690,6 +690,18 @@ def test_mmff_batched_minimize_respects_maxiters_and_forcetol(precision):
             )
 
 
+def test_mmff_batched_minimize_repeated_molecule_uses_each_entry_settings():
+    """A molecule listed twice with different settings is minimized under each entry's own settings."""
+    mol = make_embedded_mol("CC(=O)Nc1ccccc1N(C)C")
+    forcefield = MMFFBatchedForcefield([mol, mol], nonBondedThreshold=[100.0, 3.0])
+    want = forcefield.compute_energy()
+    assert want[0][0] != pytest.approx(want[1][0], abs=1e-2)
+
+    got, _ = forcefield.minimize(maxIters=0)
+    assert got[0][0] == pytest.approx(want[0][0], abs=1e-6)
+    assert got[1][0] == pytest.approx(want[1][0], abs=1e-6)
+
+
 @pytest.mark.parametrize("batch_size", [0, 2])
 @pytest.mark.parametrize("batches_per_gpu", [1, 3])
 def test_mmff_batched_minimize_single_gpu_hardware_options_matches_default(batch_size, batches_per_gpu, precision):
