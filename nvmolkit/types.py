@@ -541,6 +541,7 @@ class _AtomRowIndex(NamedTuple):
     sizes: "torch.Tensor"
     molecules: "torch.Tensor"
     conformers: "torch.Tensor"
+    labelled: "torch.Tensor"
 
 
 class _AtomRowGather(NamedTuple):
@@ -562,7 +563,9 @@ def _atom_row_index(
     """Map each conformer's ``atom_starts`` range to padded ``(n_mols, max_confs, max_atoms)`` slots.
 
     Conformers whose range is empty, starts below zero or, when ``n_rows`` (the number of per-atom rows) is given,
-    ends past it, have no atom slots. Reading the index tensors synchronizes implicitly.
+    ends past it, have no atom slots. Conformers whose molecule index is outside ``[0, n_mols)`` or whose conformer
+    index is negative have no slot at all. Two conformers with the same molecule and conformer index raise a
+    ``ValueError``. Reading the index tensors synchronizes implicitly.
     """
     starts = atom_starts.torch().to(torch.int64)
     mols = mol_indices.torch().to(torch.int64)
@@ -572,14 +575,19 @@ def _atom_row_index(
     valid = (starts[:-1] >= 0) & (sizes > 0)
     if n_rows is not None:
         valid &= starts[1:] <= n_rows
-    sizes = torch.where(valid, sizes, torch.zeros_like(sizes))
-    max_confs = int(confs.max().item()) + 1 if confs.numel() else 0
+    labelled = (mols >= 0) & (mols < n_mols) & (confs >= 0)
+    sizes = torch.where(valid & labelled, sizes, torch.zeros_like(sizes))
+    max_confs = int(confs[labelled].max().item()) + 1 if labelled.any() else 0
     max_atoms = int(sizes.max().item()) if sizes.numel() else 0
 
     conf_mask = torch.zeros((n_mols, max_confs), dtype=torch.bool, device=device)
-    conf_mask[mols, confs] = True
+    conf_mask[mols[labelled], confs[labelled]] = True
+    if int(conf_mask.sum().item()) != int(labelled.sum().item()):
+        raise ValueError(
+            "mol_indices and conf_indices label more than one conformer with the same (molecule, conformer)"
+        )
     conformer_sizes = torch.zeros((n_mols, max_confs), dtype=torch.int64, device=device)
-    conformer_sizes[mols, confs] = sizes
+    conformer_sizes[mols[labelled], confs[labelled]] = sizes[labelled]
     atom_mask = torch.arange(max_atoms, device=device) < conformer_sizes.unsqueeze(-1)
     return _AtomRowIndex(
         conf_mask=conf_mask,
@@ -588,6 +596,7 @@ def _atom_row_index(
         sizes=sizes,
         molecules=mols,
         conformers=confs,
+        labelled=labelled,
     )
 
 
