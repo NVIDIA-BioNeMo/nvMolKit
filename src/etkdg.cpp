@@ -129,9 +129,8 @@ std::optional<DeviceCoordResult> embedMolecules(const std::vector<RDKit::ROMol*>
   const int batchesPerGpu = hardwareOptions.batchesPerGpu == -1 ? 4 : hardwareOptions.batchesPerGpu;
   // Used by the OpenMP pragma below.
   // NOLINTNEXTLINE(clang-analyzer-deadcode.DeadStores)
-  const int numThreads =
-    hardwareOptions.preprocessingThreads == -1 ? omp_get_max_threads() : hardwareOptions.preprocessingThreads;
-  const int batchSize = hardwareOptions.batchSize == -1 ? 500 : hardwareOptions.batchSize;
+  const int numThreads    = detail::resolveNumThreads(hardwareOptions.preprocessingThreads);
+  const int batchSize     = hardwareOptions.batchSize == -1 ? 500 : hardwareOptions.batchSize;
 
   if (batchesPerGpu <= 0) {
     throw std::invalid_argument("batchesPerGpu must be greater than 0");
