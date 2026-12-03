@@ -447,6 +447,27 @@ def test_batched_forcefield_metadata_and_element_view(ff_factory):
 @pytest.mark.parametrize(
     "ff_factory",
     [
+        pytest.param(MMFFBatchedForcefield, id="mmff"),
+        pytest.param(UFFBatchedForcefield, id="uff"),
+    ],
+)
+def test_batched_forcefield_ignores_later_changes_to_input_list(ff_factory):
+    mols = [make_embedded_mol("CCO"), make_embedded_mol("CCCC")]
+    forcefield = ff_factory(mols)
+    forcefield.compute_energy()
+
+    mols[1] = make_embedded_mol("c1ccccc1")
+    mols.append(make_embedded_mol("CCC"))
+
+    assert len(forcefield) == 2
+    assert forcefield[1].num_atoms == 14
+    energies, _ = forcefield.minimize()
+    assert [len(mol_energies) for mol_energies in energies] == [1, 1]
+
+
+@pytest.mark.parametrize(
+    "ff_factory",
+    [
         pytest.param(lambda mols, precision: MMFFBatchedForcefield(mols, precision=precision), id="mmff"),
         pytest.param(lambda mols, precision: UFFBatchedForcefield(mols, precision=precision), id="uff"),
     ],
