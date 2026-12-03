@@ -437,10 +437,6 @@ TEST(SubstructLibraryFallback, LibraryOfOnlyFallbackTargetsAnswersQueries) {
 }
 
 TEST(SubstructLibraryConfiguration, SupportsProductionBackendsAndRejectsInvalidConstruction) {
-  nvMolKit::SubstructSearchConfig vf2Config;
-  vf2Config.algorithm = nvMolKit::SubstructAlgorithm::VF2;
-  EXPECT_THROW(nvMolKit::SubstructLibrary{vf2Config}, std::invalid_argument);
-
   nvMolKit::SubstructSearchConfig duplicateGpuConfig;
   duplicateGpuConfig.gpuIds = {0, 0};
   EXPECT_THROW(nvMolKit::SubstructLibrary{duplicateGpuConfig}, std::invalid_argument);

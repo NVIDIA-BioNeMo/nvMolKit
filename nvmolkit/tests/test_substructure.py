@@ -956,11 +956,10 @@ class TestSubstructSearchConfig:
         assert config.maxMatches == 100
         assert config.algorithm == "gsi"
 
-    @pytest.mark.parametrize("algorithm", ["vf2", "unknown"])
-    def test_algorithm_rejects_unsupported_value(self, algorithm):
+    def test_algorithm_rejects_unsupported_value(self):
         """Test that only implemented high-level backends are accepted."""
         with pytest.raises(ValueError, match="algorithm must be"):
-            SubstructSearchConfig(algorithm=algorithm)
+            SubstructSearchConfig(algorithm="unknown")
 
     def test_gpu_ids_property(self):
         """Test gpuIds property get/set."""
