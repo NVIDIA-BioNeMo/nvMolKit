@@ -73,8 +73,7 @@ def UFFOptimizeMoleculesConfs(
     Args:
         molecules: List of RDKit molecules to optimize. Each molecule should already
             contain conformers.
-        maxIters: Maximum number of UFF minimization iterations. A negative value
-            means no limit, as in RDKit.
+        maxIters: Maximum number of UFF minimization iterations. Negative means no limit.
         vdwThreshold: Van der Waals threshold used when constructing the UFF force
             field. May be provided as a scalar or per-molecule sequence.
         ignoreInterfragInteractions: If ``True``, omit non-bonded terms between

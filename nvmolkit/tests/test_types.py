@@ -42,7 +42,6 @@ def test_hardware_options_invalid_batches_per_gpu(invalid_value):
 
 @pytest.mark.parametrize("invalid_value", [-2, -99])
 def test_hardware_options_invalid_batch_size(invalid_value):
-    """Test that invalid batchSize values are rejected at construction time and via setter."""
     with pytest.raises(ValueError, match="batchSize must be non-negative or -1"):
         HardwareOptions(batchSize=invalid_value)
 

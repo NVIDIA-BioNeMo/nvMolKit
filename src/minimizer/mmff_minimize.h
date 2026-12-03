@@ -35,7 +35,7 @@ namespace nvMolKit::MMFF {
 
 //! \brief Optimize conformers for multiple molecules using MMFF force field
 //! \param mols The molecules to optimize
-//! \param maxIters The maximum number of iterations to perform. Negative means no limit, as in RDKit.
+//! \param maxIters The maximum number of iterations to perform
 //! \param nonBondedThreshold The radius threshold for non-bonded interactions
 //! \param perfOptions Performance tuning options (threading, batching)
 //! \param backend The BFGS backend to use (BATCHED, PER_MOLECULE, or HYBRID which auto-selects)
@@ -72,7 +72,7 @@ struct MMFFMinimizeResult {
 //!             conformer; that conformer is only consulted for force-field construction (e.g.
 //!             special-case hybridization checks) - the actual starting coordinates come from
 //!             @p deviceInput.
-//! \param maxIters Maximum BFGS iterations. Negative means no limit, as in RDKit.
+//! \param maxIters Maximum BFGS iterations.
 //! \param gradTol Gradient convergence tolerance.
 //! \param properties Per-molecule MMFF settings.
 //! \param constraints Per-molecule constraint specifications. Constraints read anchor positions
@@ -108,7 +108,7 @@ MMFFMinimizeResult MMFFMinimizeMoleculesConfs(
 //! \brief Minimize MMFF energies with FIRE 2.0 and report per-conformer convergence.
 //! \param mols Molecules whose conformers provide the initial coordinates. In
 //!             RDKIT_CONFORMERS mode, optimized coordinates are written back in place.
-//! \param maxIters Maximum FIRE iterations. Negative means no limit, as in RDKit.
+//! \param maxIters Maximum FIRE iterations.
 //! \param fireOptions FIRE integration and convergence settings. A conformer converges when
 //!                    its gradient norm satisfies @ref FireOptions::gradTol. The batched backend
 //!                    can additionally use energy-plateau detection when enabled.

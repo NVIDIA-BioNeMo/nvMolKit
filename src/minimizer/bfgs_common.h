@@ -47,7 +47,7 @@ struct BatchExecutionContext {
   std::vector<int>          devicesPerThread;
 };
 
-/// Iteration limit for a requested maximum. A negative request means no limit, as in RDKit.
+/// Iteration limit for a requested maximum. A negative request means no limit.
 inline int resolveIterationLimit(const int maxIters) {
   return maxIters < 0 ? std::numeric_limits<int>::max() : maxIters;
 }

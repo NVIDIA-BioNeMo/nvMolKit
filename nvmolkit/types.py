@@ -230,7 +230,7 @@ class HardwareOptions:
         native.preprocessingThreads = int(preprocessingThreads)
         native.gpuIds = list(gpuIds) if gpuIds is not None else []
         self._native = native
-        self.batchSize = batchSize  # reuses setter validation
+        self.batchSize = batchSize
         self.batchesPerGpu = batchesPerGpu  # reuses setter validation
 
     @property

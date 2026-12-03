@@ -691,17 +691,17 @@ def test_mmff_batched_minimize_respects_maxiters_and_forcetol(precision):
 
 
 @pytest.mark.parametrize(
-    "ff_factory",
+    "ff_cls",
     [
         pytest.param(MMFFBatchedForcefield, id="mmff"),
         pytest.param(UFFBatchedForcefield, id="uff"),
     ],
 )
 @pytest.mark.parametrize("minimizer_kind", ["BFGS", "FIRE"])
-def test_batched_minimize_negative_maxiters_runs_to_convergence(ff_factory, minimizer_kind):
+def test_batched_minimize_negative_maxiters_runs_to_convergence(ff_cls, minimizer_kind):
     mol = make_embedded_mol("CCOC(=O)C")
-    want_energies, _ = ff_factory([Chem.Mol(mol)]).minimize(maxIters=10000, minimizerKind=minimizer_kind)
-    got_energies, converged = ff_factory([Chem.Mol(mol)]).minimize(maxIters=-1, minimizerKind=minimizer_kind)
+    want_energies, _ = ff_cls([Chem.Mol(mol)]).minimize(maxIters=10000, minimizerKind=minimizer_kind)
+    got_energies, converged = ff_cls([Chem.Mol(mol)]).minimize(maxIters=-1, minimizerKind=minimizer_kind)
 
     assert converged[0][0]
     assert got_energies[0][0] == pytest.approx(want_energies[0][0], abs=1e-6)

@@ -34,7 +34,7 @@
 namespace nvMolKit::UFF {
 
 UFFMinimizeResult UFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>& mols,
-                                            const int                   maxItersIn,
+                                            int                         maxIters,
                                             const double                gradTol,
                                             const std::vector<double>&  vdwThresholds,
                                             const std::vector<bool>&    ignoreInterfragInteractions,
@@ -45,7 +45,7 @@ UFFMinimizeResult UFFMinimizeMoleculesConfs(std::vector<RDKit::ROMol*>& mols,
                                             const DeviceCoordResult*                                     deviceInput,
                                             PrecisionMode                                                precision) {
   ScopedNvtxRange fullRange("BFGS UFF Minimize Molecules Confs");
-  const int       maxIters = resolveIterationLimit(maxItersIn);
+  maxIters = resolveIterationLimit(maxIters);
 
   if (vdwThresholds.size() != mols.size()) {
     throw std::invalid_argument("Expected one vdw threshold per molecule");
@@ -290,7 +290,7 @@ std::vector<std::vector<double>> UFFOptimizeMoleculesConfsBfgs(std::vector<RDKit
 
 UFFMinimizeResult UFFMinimizeMoleculesConfsFire(
   std::vector<RDKit::ROMol*>&                                  mols,
-  const int                                                    maxItersIn,
+  int                                                          maxIters,
   const FireOptions&                                           fireOptions,
   const std::vector<double>&                                   vdwThresholds,
   const std::vector<bool>&                                     ignoreInterfragInteractions,
@@ -300,7 +300,7 @@ UFFMinimizeResult UFFMinimizeMoleculesConfsFire(
   int                                                          targetGpu,
   PrecisionMode                                                precision) {
   ScopedNvtxRange fullRange("FIRE UFF Minimize Molecules Confs");
-  const int       maxIters = resolveIterationLimit(maxItersIn);
+  maxIters = resolveIterationLimit(maxIters);
 
   if (vdwThresholds.size() != mols.size()) {
     throw std::invalid_argument("Expected one vdw threshold per molecule");
