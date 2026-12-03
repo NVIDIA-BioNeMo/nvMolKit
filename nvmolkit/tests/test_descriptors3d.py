@@ -1262,10 +1262,11 @@ def test_dense_charges_leave_invalid_atom_ranges_nan(atom_starts, valid_conforme
     assert not np.isnan(charges[first_row : first_row + 4]).any()
 
 
-def test_dense_scalar_properties_skip_negative_molecule_index():
+@pytest.mark.parametrize("bad_index", [-1, 2])
+def test_dense_scalar_properties_skip_out_of_range_molecule_index(bad_index):
     mols = [_embed("CCO", 2, 1), _embed("CCCO", 1, 2)]
     coordinates = _device_result_from_molecules(mols)
-    coordinates.mol_indices.torch()[1] = -1
+    coordinates.mol_indices.torch()[1] = bad_index
 
     result = Calc3DProperties(mols, Property3D.PMI1, coordinates=coordinates, precision=PrecisionMode.FULL)
     dense = result.dense()
