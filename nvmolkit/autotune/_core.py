@@ -248,7 +248,7 @@ def run_study(
             )
         return throughput
 
-    study.optimize(_objective, n_trials=n_trials)
+    study.optimize(_objective, n_trials=n_trials, catch=(Exception,))
 
     completed = [t for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE]
     if not completed:

@@ -540,6 +540,57 @@ def test_run_study_returns_completed_result(monkeypatch):
     assert result.best_throughput > 0
 
 
+def test_run_study_continues_after_failed_trial(monkeypatch):
+    """A trial that raises is recorded as failed and the remaining trials still run."""
+    pytest.importorskip("optuna")
+    state = _core.CalibrationState(indices=list(range(10)))
+
+    def fake_timed_run(runner, current_state):
+        items = runner(current_state)
+        return _core.TrialOutcome(elapsed_seconds=1.0, items=items)
+
+    monkeypatch.setattr(_core, "_timed_run", fake_timed_run)
+
+    def trial_runner(trial, current_state):
+        knob = trial.suggest_int("knob", 1, 10)
+        if trial.number == 1:
+            raise RuntimeError("out of memory")
+        return knob * len(current_state.indices)
+
+    result = _core.run_study(
+        default_runner=lambda s: len(s.indices),
+        trial_runner=trial_runner,
+        build_config=lambda params: params,
+        initial_state=state,
+        n_trials=4,
+        target_seconds_per_trial=10.0,
+        seed=0,
+    )
+
+    assert result.n_trials_run == 3
+    assert len(result.study.trials) == 4
+    assert result.best_throughput > 0
+
+
+def test_run_study_raises_when_every_trial_fails():
+    """A study with no completed trial reports that instead of returning a result."""
+    pytest.importorskip("optuna")
+
+    def trial_runner(trial, current_state):
+        raise RuntimeError("out of memory")
+
+    with pytest.raises(RuntimeError, match="no completed trials"):
+        _core.run_study(
+            default_runner=lambda s: len(s.indices),
+            trial_runner=trial_runner,
+            build_config=lambda params: params,
+            initial_state=_core.CalibrationState(indices=list(range(10))),
+            n_trials=2,
+            target_seconds_per_trial=10.0,
+            seed=0,
+        )
+
+
 # =============================================================================
 # End-to-end smoke tests for each tune_* wrapper.
 # =============================================================================
