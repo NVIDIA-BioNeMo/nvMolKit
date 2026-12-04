@@ -149,6 +149,7 @@ std::unique_ptr<PreparedMiniBatch> makePreparedMiniBatch(PinnedHostBuffer*      
   batch->ctx.queryPipelineDepths   = queryContext.queryPipelineDepths.data();
   batch->ctx.queryMaxDepths        = queryContext.queryMaxDepths.data();
   batch->ctx.queryHasPatterns      = queryContext.queryHasPatterns.data();
+  batch->ctx.queryNeedsFallback    = queryContext.queryNeedsFallback.data();
   batch->ctx.targetAtomCounts      = shape.atomCounts.get();
   batch->ctx.targetOriginalIndices = originalIndices.get();
   batch->ctx.numTargets            = numTargets;
