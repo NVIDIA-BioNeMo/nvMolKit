@@ -119,7 +119,7 @@ void setAlgorithmPy(nvMolKit::SubstructSearchConfig& config, const std::string& 
 }  // namespace
 
 BOOST_PYTHON_MODULE(_substructure) {
-  numpy::initialize();
+  numpy::initialize(false);
 
   class_<nvMolKit::SubstructSearchConfig>("SubstructSearchConfig")
     .def(init<>())
