@@ -147,7 +147,6 @@ __host__ __device__ constexpr int getMaxPartialsForSM(int sm, int blockSize) {
 constexpr int kDefaultBlockSize = getBlockSizeForConfig<kMaxTargetAtoms>();
 
 static_assert(getMaxThreadsPerSM(86) % kDefaultBlockSize == 0, "block size must evenly divide max threads/SM");
-constexpr int kWarpsPerBlock = kDefaultBlockSize / 32;
 
 // =============================================================================
 // Shared Memory Carveout Configuration
@@ -320,7 +319,7 @@ __global__ void labelMatrixPaintKernelT(TargetMoleculesDeviceView  targets,
  * @tparam MaxTargetAtoms Maximum target atoms for label matrix sizing
  * @tparam MaxQueryAtoms Maximum query atoms for label matrix and partial match sizing
  * @tparam MaxBondsPerAtom Maximum bonds per atom for edge consistency loop unrolling
- * @tparam Algo Algorithm to use (VF2, GSI, or DFS)
+ * @tparam Algo Algorithm to use (GSI or DFS)
  */
 template <std::size_t MaxTargetAtoms, std::size_t MaxQueryAtoms, int MaxBondsPerAtom, SubstructAlgorithm Algo>
 __global__ void substructMatchKernelT(TargetMoleculesDeviceView                       targets,
@@ -423,35 +422,7 @@ __global__ void substructMatchKernelT(TargetMoleculesDeviceView                 
   }
   __syncthreads();
 
-  if constexpr (Algo == SubstructAlgorithm::VF2) {
-    namespace cg       = cooperative_groups;
-    auto      tile32   = cg::tiled_partition<32>(cg::this_thread_block());
-    const int warpId   = tile32.meta_group_rank();
-    const int numWarps = tile32.meta_group_size();
-
-    __shared__ VF2StateT<MaxQueryAtoms> vf2States[kWarpsPerBlock];
-
-    if (tile32.thread_rank() == 0) {
-      vf2States[warpId].init();
-    }
-    __syncthreads();
-
-    for (int startT = warpId; startT < target.numAtoms; startT += numWarps) {
-      vf2SearchGPU<MaxTargetAtoms, MaxQueryAtoms, MaxBondsPerAtom>(target,
-                                                                   query,
-                                                                   labelMatrix,
-                                                                   vf2States[warpId],
-                                                                   startT,
-                                                                   &sharedMatchCount,
-                                                                   &sharedReportedCount,
-                                                                   results.matchIndices,
-                                                                   maxMatches,
-                                                                   matchOffset,
-                                                                   maxMatchesToFind,
-                                                                   countOnly);
-    }
-
-  } else if constexpr (Algo == SubstructAlgorithm::GSI) {
+  if constexpr (Algo == SubstructAlgorithm::GSI) {
     constexpr int kBlockSizeT = getBlockSizeForConfig<MaxTargetAtoms>();
     constexpr int kMaxPartialsT =
       getMaxPartialsForSM<MaxTargetAtoms, MaxQueryAtoms>(getComputeCapability(), kBlockSizeT);
@@ -781,14 +752,6 @@ __launch_bounds__(dfs::kBlockSize, dfs::minBlocksPerSM<MaxTargetAtoms, MaxQueryA
 
 // Helper macro to instantiate all supported algorithms for a given configuration
 #define INSTANTIATE_SUBSTRUCT_KERNELS(MaxT, MaxQ, MaxB)                                      \
-  template __global__ void substructMatchKernelT<MaxT, MaxQ, MaxB, SubstructAlgorithm::VF2>( \
-    TargetMoleculesDeviceView,                                                               \
-    QueryMoleculesDeviceView,                                                                \
-    SubstructMatchResultsDeviceViewT<MaxQ>,                                                  \
-    const int*,                                                                              \
-    int,                                                                                     \
-    const int*,                                                                              \
-    DeviceTimingsData*);                                                                     \
   template __global__ void substructMatchKernelT<MaxT, MaxQ, MaxB, SubstructAlgorithm::GSI>( \
     TargetMoleculesDeviceView,                                                               \
     QueryMoleculesDeviceView,                                                                \
@@ -1167,8 +1130,6 @@ void launchSubstructPaintKernelForConfig(SubstructAlgorithm         algorithm,
                                          cudaStream_t               stream) {
   constexpr int kBlockSize = getBlockSizeForConfig<MaxTargetAtoms>();
   switch (algorithm) {
-    case SubstructAlgorithm::VF2:
-      break;
     case SubstructAlgorithm::DFS: {
       // numBlocks is the pair count from the caller's one-block-per-pair view;
       // DFS packs eight pairs into each CTA instead.
@@ -1310,16 +1271,6 @@ void launchMatchKernelForConfig(SubstructAlgorithm            algorithm,
   results.overflowFlags            = miniBatchResults.overflowFlags();
 
   switch (algorithm) {
-    case SubstructAlgorithm::VF2:
-      substructMatchKernelT<MaxTargetAtoms, MaxQueryAtoms, MaxBondsPerAtom, SubstructAlgorithm::VF2>
-        <<<numPairs, kBlockSize, 0, stream>>>(targets,
-                                              queries,
-                                              results,
-                                              pairIndices,
-                                              numQueries,
-                                              batchLocalIndices,
-                                              timings);
-      break;
     case SubstructAlgorithm::DFS: {
       const int dfsBlocks = compat::ceil_div(numPairs, dfs::kWarpsPerBlock);
       if (miniBatchResults.countOnly()) {

@@ -109,7 +109,7 @@ void launchLabelMatrixPaintKernel(SubstructTemplateConfig        config,
  * when actual molecule sizes are smaller than maximums.
  *
  * @param config Template configuration specifying MaxTargetAtoms, MaxQueryAtoms, MaxBondsPerAtom
- * @param algorithm Algorithm to use (VF2 or GSI)
+ * @param algorithm Algorithm to use (GSI or DFS)
  * @param targets Target molecules
  * @param queries Query molecules
  * @param miniBatchResults Device view for results

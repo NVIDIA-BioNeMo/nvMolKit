@@ -65,8 +65,6 @@ bool matchSetsEqual(const std::vector<std::vector<int>>& gpuMatches,
 
 std::string algorithmName(SubstructAlgorithm algo) {
   switch (algo) {
-    case SubstructAlgorithm::VF2:
-      return "VF2";
     case SubstructAlgorithm::GSI:
       return "GSI";
     case SubstructAlgorithm::DFS:
