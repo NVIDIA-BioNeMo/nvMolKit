@@ -627,6 +627,9 @@ void runGpuCoordinator(int                                 deviceId,
     }
   } catch (...) {
     exceptions[startWorkerIdx] = std::current_exception();
+    pipelineAbort.store(true, std::memory_order_release);
+    batchQueue.close();
+    bufferPool.shutdown();
   }
 }
 
