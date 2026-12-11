@@ -275,6 +275,34 @@ def test_device_3d_result_dense_handles_non_contiguous_conf_indices():
     assert out.conf_mask[1].tolist() == [True, False, False]
 
 
+def test_device_3d_result_dense_skips_negative_indices():
+    """Conformers labelled with a negative molecule or conformer index get no dense slot."""
+    result = _make_device_3d_result(
+        atom_counts_per_conformer=[2, 2, 3],
+        mol_indices=[-1, 0, 1],
+        n_mols=2,
+        conf_indices=[0, -1, 0],
+    )
+    out = result.dense()
+    torch.cuda.synchronize()
+
+    assert out.conf_mask.tolist() == [[False], [True]]
+    assert out.atom_mask.tolist() == [[[False] * 3], [[True] * 3]]
+    assert out.values[1, 0, 0, 0].item() == 2000
+
+
+def test_device_3d_result_dense_rejects_duplicate_labels():
+    """Two conformers cannot share one (molecule, conformer) slot."""
+    result = _make_device_3d_result(
+        atom_counts_per_conformer=[2, 2, 3],
+        mol_indices=[0, 0, 1],
+        n_mols=2,
+        conf_indices=[0, 0, 0],
+    )
+    with pytest.raises(ValueError, match="same \\(molecule, conformer\\)"):
+        result.dense()
+
+
 def test_device_3d_result_dense_conf_mask_marks_failed_molecules():
     """A molecule with zero conformers gets a fully-False conf_mask row."""
     result = _make_device_3d_result(
