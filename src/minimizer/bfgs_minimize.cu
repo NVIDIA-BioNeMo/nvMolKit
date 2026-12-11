@@ -15,7 +15,10 @@
 
 #include <algorithm>
 #include <cub/cub.cuh>
+#include <limits>
 #include <numeric>
+#include <stdexcept>
+#include <string>
 #include <type_traits>
 
 #include "src/forcefields/batched_forcefield.h"
@@ -559,11 +562,18 @@ void BfgsBatchMinimizerT<real>::initialize(const std::vector<int>& atomStartsHos
   hessianStartsHost_.clear();
   hessianStartsHost_.reserve(numSystems + 1);
   hessianStartsHost_.push_back(0);
+  int64_t numHessianTerms = 0;
   for (int i = 0; i < numSystems; ++i) {
-    const int numAtoms = atomStartsHost[i + 1] - atomStartsHost[i];
+    const int     numAtoms        = atomStartsHost[i + 1] - atomStartsHost[i];
     // Note - hessian starts is total term based, not atom based.
-    const int numTerms = (dataDim_ * numAtoms) * (dataDim_ * numAtoms);
-    hessianStartsHost_.push_back(hessianStartsHost_.back() + numTerms);
+    const int64_t numTermsPerSide = static_cast<int64_t>(dataDim_) * numAtoms;
+    numHessianTerms += numTermsPerSide * numTermsPerSide;
+    if (numHessianTerms > std::numeric_limits<int>::max()) {
+      throw std::invalid_argument("BFGS batch is too large: its inverse Hessians exceed " +
+                                  std::to_string(std::numeric_limits<int>::max()) +
+                                  " elements. Use a smaller batch size.");
+    }
+    hessianStartsHost_.push_back(static_cast<int>(numHessianTerms));
   }
   hessianStarts_.resize(numSystems + 1);
   hessianStarts_.setFromVector(hessianStartsHost_);
