@@ -39,7 +39,7 @@ namespace nvMolKit {
  * available OpenMP thread) and copied on @p stream. The result is bound to @p stream and to the current
  * CUDA device.
  *
- * @throws std::invalid_argument if any molecule pointer is null or @p numThreads is 0 or below -1.
+ * @throws std::invalid_argument if any molecule pointer is null or @p numThreads is below -1.
  * @throws std::overflow_error   if the total atom count across all conformers exceeds int32 range.
  */
 DeviceCoordResult uploadConformerCoordinates(const std::vector<const RDKit::ROMol*>& mols,

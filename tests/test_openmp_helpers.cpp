@@ -155,3 +155,11 @@ TEST(OpenMPExceptionRegistryTest, NoDeadlockWithOtherSynchronization) {
 
   EXPECT_THROW(exceptionHandler.rethrow(), std::runtime_error);
 }
+
+TEST(ResolveNumThreadsTest, ZeroAndMinusOneSelectAllThreads) {
+  using ::nvMolKit::detail::resolveNumThreads;
+  EXPECT_EQ(resolveNumThreads(0), omp_get_max_threads());
+  EXPECT_EQ(resolveNumThreads(-1), omp_get_max_threads());
+  EXPECT_EQ(resolveNumThreads(3), 3);
+  EXPECT_THROW(resolveNumThreads(-2), std::invalid_argument);
+}
