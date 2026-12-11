@@ -148,7 +148,7 @@ boost::python::numpy::ndarray makePairArray(std::vector<std::int32_t>& values, c
 }  // namespace
 
 BOOST_PYTHON_MODULE(_mcs) {
-  boost::python::numpy::initialize();
+  boost::python::numpy::initialize(false);
 
   def(
     "_findMCSBatch",

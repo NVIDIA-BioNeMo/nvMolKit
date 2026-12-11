@@ -249,7 +249,7 @@ class PyFingerprintSearchIndex {
 }  // namespace
 
 BOOST_PYTHON_MODULE(_DataStructs) {
-  boost::python::numpy::initialize();
+  boost::python::numpy::initialize(false);
   boost::python::def(
     "CrossTanimotoSimilarityRawBuffers",
     +[](const boost::python::dict& bitsOne, const boost::python::dict& bitsTwo, std::uintptr_t streamPtr) {
