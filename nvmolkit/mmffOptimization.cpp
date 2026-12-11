@@ -117,7 +117,7 @@ BOOST_PYTHON_MODULE(_mmffOptimization) {
     "\n"
     "Args:\n"
     "    molecules: List of RDKit molecules to optimize\n"
-    "    maxIters: Maximum number of optimization iterations (default: 200)\n"
+    "    maxIters: Maximum number of optimization iterations (default: 200); negative means no limit\n"
     "    properties: MMFFProperties-compatible object with forcefield settings\n"
     "    hardwareOptions: BatchHardwareOptions object with hardware settings (default: default options)\n"
     "    backend: Minimizer backend: 'BATCHED', 'PER_MOL', or 'HYBRID' (default: 'HYBRID')\n"

@@ -659,7 +659,7 @@ class MMFFBatchedForcefield(_BatchedForcefieldBase):
         and a :class:`Device3DResult` is returned.
 
         Args:
-            maxIters: Maximum number of minimizer iterations.
+            maxIters: Maximum number of minimizer iterations. Negative means no limit.
             forceTol: Gradient convergence tolerance. For FIRE, this value is
                 used only when ``fireOptions`` is ``None``.
             output: ``RDKIT_CONFORMERS`` (default) or ``DEVICE``.
@@ -798,7 +798,7 @@ class UFFBatchedForcefield(_BatchedForcefieldBase):
         and a :class:`Device3DResult` is returned.
 
         Args:
-            maxIters: Maximum number of minimizer iterations.
+            maxIters: Maximum number of minimizer iterations. Negative means no limit.
             forceTol: Gradient convergence tolerance. For FIRE, this value is
                 used only when ``fireOptions`` is ``None``.
             output: ``RDKIT_CONFORMERS`` (default) or ``DEVICE``.
