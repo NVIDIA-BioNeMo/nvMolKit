@@ -385,7 +385,7 @@ class _BatchedForcefieldBase:
         hardwareOptions: HardwareOptions | None,
         precision: PrecisionMode,
     ) -> None:
-        self._molecules = molecules
+        self._molecules = list(molecules)
         self._ignore_interfrag_interactions = _normalize_scalar_or_list(
             ignoreInterfragInteractions, len(molecules), "ignoreInterfragInteractions"
         )
