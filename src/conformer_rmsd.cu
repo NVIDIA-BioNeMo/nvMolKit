@@ -13,10 +13,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <climits>
 #include <cmath>
 #include <cub/cub.cuh>
 #include <cuda/std/span>
+#include <stdexcept>
+#include <string>
 
 #include "src/conformer/device_conformer_pruning.h"
 #include "src/conformer_rmsd.h"
@@ -799,6 +800,13 @@ void alignConformersToFirstBatchGpu(cuda::std::span<const double> coords,
   cudaCheckError(cudaGetLastError());
 }
 
+void throwIfTooManyRmsdConformers(const int numConformers) {
+  if (numConformers > kMaxRmsdConformersPerMolecule) {
+    throw std::overflow_error("Conformer RMSD supports at most " + std::to_string(kMaxRmsdConformersPerMolecule) +
+                              " conformers per molecule, got " + std::to_string(numConformers));
+  }
+}
+
 void conformerRmsdMatrixGpu(cuda::std::span<const double> coords,
                             cuda::std::span<double>       rmsdOut,
                             const int                     numConformers,
@@ -808,15 +816,13 @@ void conformerRmsdMatrixGpu(cuda::std::span<const double> coords,
   if (numConformers <= 1)
     return;
 
-  const int64_t numPairs = static_cast<int64_t>(numConformers) * (numConformers - 1) / 2;
-  if (numPairs > INT_MAX) {
-    throw std::overflow_error("Number of conformer pairs exceeds maximum kernel grid size");
-  }
-  conformerRmsdKernel<<<static_cast<int>(numPairs), kRmsdBlockSize, 0, stream>>>(coords.data(),
-                                                                                 rmsdOut.data(),
-                                                                                 numConformers,
-                                                                                 numAtoms,
-                                                                                 prealigned);
+  throwIfTooManyRmsdConformers(numConformers);
+  const int numPairs = numConformers * (numConformers - 1) / 2;
+  conformerRmsdKernel<<<numPairs, kRmsdBlockSize, 0, stream>>>(coords.data(),
+                                                               rmsdOut.data(),
+                                                               numConformers,
+                                                               numAtoms,
+                                                               prealigned);
   cudaCheckError(cudaGetLastError());
 }
 
