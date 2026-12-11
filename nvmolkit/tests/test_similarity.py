@@ -83,6 +83,26 @@ def test_cross_similarity_rejects_zero_word_fingerprints(similarity):
         similarity(fingerprints)
 
 
+@pytest.mark.parametrize("similarity", [crossTanimotoSimilarity, crossCosineSimilarity])
+def test_cross_similarity_empty_fingerprint_set(similarity):
+    empty = torch.empty((0, 4), dtype=torch.uint32, device="cuda")
+    some = torch.zeros((3, 4), dtype=torch.uint32, device="cuda")
+
+    assert similarity(some, empty).torch().shape == (3, 0)
+    assert similarity(empty, some).torch().shape == (0, 3)
+
+
+@pytest.mark.parametrize(
+    "similarity", [crossTanimotoSimilarityMemoryConstrained, crossCosineSimilarityMemoryConstrained]
+)
+def test_memory_constrained_cross_similarity_empty_fingerprint_set(similarity):
+    empty = torch.empty((0, 4), dtype=torch.uint32, device="cuda")
+    some = torch.zeros((3, 4), dtype=torch.uint32, device="cuda")
+
+    assert similarity(some, empty).shape == (3, 0)
+    assert similarity(empty, some).shape == (0, 3)
+
+
 # --------------------------------
 # Tanimoto similarity tests
 # --------------------------------
