@@ -264,12 +264,12 @@ void broadcastDeviceInputBatch(const DeviceCoordResult&   deviceInput,
     }
     copyDeviceToDeviceAsync(positionsDevice.data() + dstAtomOffset * 3,
                             deviceInput.positions.data() + srcAtomStart * 3,
-                            static_cast<size_t>(natoms) * 3 * sizeof(double),
+                            natoms * 3 * sizeof(double),
                             index.sourceGpu,
                             deviceInput.positions.stream(),
                             executingGpu,
                             executingStream);
-    dstAtomOffset += static_cast<size_t>(natoms);
+    dstAtomOffset += natoms;
   }
 }
 
