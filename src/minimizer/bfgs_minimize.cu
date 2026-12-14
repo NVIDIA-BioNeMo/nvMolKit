@@ -1157,7 +1157,9 @@ bool BfgsBatchMinimizerT<real>::minimizeBatched(const int         numIters,
     }
 
     updateDGrad();
-    updateHessian();
+    if (currIter + 1 < numIters) {
+      updateHessian();
+    }
     collectDebugData();
   }
 

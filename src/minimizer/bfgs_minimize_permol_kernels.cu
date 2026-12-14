@@ -901,6 +901,14 @@ __launch_bounds__(BLOCK_SIZE) __global__ void bfgsMinimizeKernel(const int      
       break;
     }
 
+    if (tid == 0) {
+      currIter++;
+    }
+    __syncthreads();
+    if (currIter >= iterLimit) {
+      break;
+    }
+
     // Update Hessian and compute new direction (reuses scratchPos as hessDGrad)
     updateInverseHessian(numTerms,
                          invHessian,
@@ -915,11 +923,6 @@ __launch_bounds__(BLOCK_SIZE) __global__ void bfgsMinimizeKernel(const int      
                          pendingUpdate,
                          hessPartials,
                          tempStorage);
-
-    if (tid == 0) {
-      currIter++;
-    }
-    __syncthreads();
   }
 
   // If in shared mem mode, we've been updating positions in shared memory. Copy back to global memory
