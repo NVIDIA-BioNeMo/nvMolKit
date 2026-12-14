@@ -16,14 +16,13 @@
 #include "src/morgan_fingerprint_gpu.h"
 
 #include <DataStructs/ExplicitBitVect.h>
-
-#include <bit>
 #include <GraphMol/ROMol.h>
 #include <omp.h>
 
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstdint>
 #include <mutex>
 #include <vector>
