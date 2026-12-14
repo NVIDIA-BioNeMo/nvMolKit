@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <type_traits>
 
 #include "src/descriptors3d.h"
 #include "src/descriptors3d_kernel.cuh"
@@ -466,6 +467,9 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
                                                            const Real          probe,
                                                            const int           lane,
                                                            DclvNeighbor<Real>* neighbors) {
+  // The projection can round differently from dclvCovers in float, especially for coincident atoms.
+  constexpr bool kUseProjection = kProbe && kVdw && std::is_same_v<Real, double>;
+
   const Real px     = centered[atomIdx * 3 + 0];
   const Real py     = centered[atomIdx * 3 + 1];
   const Real pz     = centered[atomIdx * 3 + 2];
@@ -490,7 +494,7 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
     const unsigned ballot = __ballot_sync(0xffffffffu, isNeighbor);
     const int      slot   = numNeighbors + __popc(ballot & ((1u << lane) - 1u));
     if (isNeighbor && slot < kDclvNeighborCapacity) {
-      if constexpr (kProbe && kVdw) {
+      if constexpr (kUseProjection) {
         // Compare the projected displacement with the surface-specific cutoff.
         const Real d2            = candidate.x * candidate.x + candidate.y * candidate.y + candidate.z * candidate.z;
         const Real probeReach    = candidate.radius + probe;
@@ -524,15 +528,18 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
       const Real halfNorm = (ux * ux + uy * uy + uz * uz) * Real(0.5);
       for (int neighborIdx = 0; neighborIdx < numNeighbors && (probeOpen || vdwOpen); ++neighborIdx) {
         const auto& neighbor = neighbors[neighborIdx];
-        if constexpr (kProbe && kVdw) {
+        if constexpr (kUseProjection) {
           const Real projection = neighbor.x * ux + neighbor.y * uy + neighbor.z * uz;
           probeOpen             = probeOpen && !(projection > neighbor.probeThreshold + probeScale * halfNorm);
           vdwOpen               = vdwOpen && !(projection > neighbor.vdwThreshold + radius * halfNorm);
-        } else if constexpr (kProbe) {
+          continue;
+        }
+        if constexpr (kProbe) {
           probeOpen =
             probeOpen &&
             !dclvCovers(neighbor.x, neighbor.y, neighbor.z, neighbor.radius + probe, probeDotX, probeDotY, probeDotZ);
-        } else if constexpr (kVdw) {
+        }
+        if constexpr (kVdw) {
           vdwOpen =
             vdwOpen && !dclvCovers(neighbor.x, neighbor.y, neighbor.z, neighbor.radius, vdwDotX, vdwDotY, vdwDotZ);
         }
