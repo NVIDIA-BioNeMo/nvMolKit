@@ -18,6 +18,15 @@ using namespace boost::python;
 
 using nvMolKit::ScopedGilRelease;
 
+list toPyList(const std::vector<unsigned int>& ids) {
+  list result{detail::new_reference(PyList_New(static_cast<Py_ssize_t>(ids.size())))};
+  for (std::size_t i = 0; i < ids.size(); ++i) {
+    // PyList_SET_ITEM steals the reference released from the handle.
+    PyList_SET_ITEM(result.ptr(), static_cast<Py_ssize_t>(i), handle<>(PyLong_FromUnsignedLong(ids[i])).release());
+  }
+  return result;
+}
+
 unsigned int addMolecule(nvMolKit::SubstructLibrary& library, const RDKit::ROMol& molecule) {
   const ScopedGilRelease release;
   return library.addMol(molecule);
@@ -37,12 +46,7 @@ list addMolecules(nvMolKit::SubstructLibrary& library, const object& molecules) 
     const ScopedGilRelease release;
     ids = library.addMols(pointers);
   }
-
-  list result;
-  for (const unsigned int id : ids) {
-    result.append(id);
-  }
-  return result;
+  return toPyList(ids);
 }
 
 void finalize(nvMolKit::SubstructLibrary& library) {
@@ -56,11 +60,7 @@ list getMatches(nvMolKit::SubstructLibrary& library, const RDKit::ROMol& query, 
     const ScopedGilRelease release;
     ids = library.getMatches(query, maxResults);
   }
-  list result;
-  for (const unsigned int id : ids) {
-    result.append(id);
-  }
-  return result;
+  return toPyList(ids);
 }
 
 std::size_t countMatches(nvMolKit::SubstructLibrary& library, const RDKit::ROMol& query) {
