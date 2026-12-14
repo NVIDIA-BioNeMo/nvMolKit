@@ -492,10 +492,10 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
     if (isNeighbor && slot < kDclvNeighborCapacity) {
       if constexpr (kProbe && kVdw) {
         // Compare the projected displacement with the surface-specific cutoff.
-        const Real d2 = candidate.x * candidate.x + candidate.y * candidate.y + candidate.z * candidate.z;
-        const Real probeReach = candidate.radius + probe;
+        const Real d2            = candidate.x * candidate.x + candidate.y * candidate.y + candidate.z * candidate.z;
+        const Real probeReach    = candidate.radius + probe;
         candidate.probeThreshold = (d2 - probeReach * probeReach) / (Real(2) * (radius + probe));
-        candidate.vdwThreshold = (d2 - candidate.radius * candidate.radius) / (Real(2) * radius);
+        candidate.vdwThreshold   = (d2 - candidate.radius * candidate.radius) / (Real(2) * radius);
       }
       neighbors[slot] = candidate;
     }
@@ -526,8 +526,8 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
         const auto& neighbor = neighbors[neighborIdx];
         if constexpr (kProbe && kVdw) {
           const Real projection = neighbor.x * ux + neighbor.y * uy + neighbor.z * uz;
-          probeOpen = probeOpen && !(projection > neighbor.probeThreshold + probeScale * halfNorm);
-          vdwOpen = vdwOpen && !(projection > neighbor.vdwThreshold + radius * halfNorm);
+          probeOpen             = probeOpen && !(projection > neighbor.probeThreshold + probeScale * halfNorm);
+          vdwOpen               = vdwOpen && !(projection > neighbor.vdwThreshold + radius * halfNorm);
         } else if constexpr (kProbe) {
           probeOpen =
             probeOpen &&
