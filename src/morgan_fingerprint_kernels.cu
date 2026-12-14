@@ -396,7 +396,8 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
     }
     tile.sync();
 
-    for (int prevRadius = 0; activeThread && prevRadius < envAndNeighborhoodOffset; prevRadius++) {
+    // Live neighborhoods contain a bond, so the empty radius-zero history cannot match.
+    for (int prevRadius = 1; !foundInPrevious && prevRadius < envAndNeighborhoodOffset; prevRadius++) {
       if (findMatchingNeighborhood<maxAtoms>(
             thisSortedNeighborhood,
             cuda::std::span(allSeenNeighborhoodsThisMol.subspan(prevRadius * maxAtoms, nAtomsInMolecule)),
@@ -409,9 +410,9 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
     }
 
     if (activeThread && !foundInPrevious) {
-      // Note we're writing in thread order here, not using the original ordering.
-      // TODO maybe use bloom filter since we don't need the actual values, just need to know if it's in there.
-      allSeenNeighborhoodsThisMol[envAndNeighborhoodOffset * maxAtoms + atomIdx] = thisSortedNeighborhood;
+      if (radius + 1 < maxRadius) {
+        allSeenNeighborhoodsThisMol[envAndNeighborhoodOffset * maxAtoms + atomIdx] = thisSortedNeighborhood;
+      }
 
       bit = nextInvariantsArray[tileOffset + static_cast<int>(origIndex)] % fpSize;
       // TODO maybe a block reduce instead with thread 0 writeout.
