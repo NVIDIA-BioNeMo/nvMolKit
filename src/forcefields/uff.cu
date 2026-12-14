@@ -138,7 +138,6 @@ __global__ void zeroInactiveGradientEntries(const int*     atomIdxToBatchIdx,
 }
 
 template <typename T> void appendOffsetIndices(std::vector<T>& dst, const std::vector<T>& src, const int offset) {
-  dst.reserve(dst.size() + src.size());
   for (const auto value : src) {
     dst.push_back(value + offset);
   }
