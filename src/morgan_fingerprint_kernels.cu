@@ -242,9 +242,7 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
   // ------------------------------------------------
   // Set up initial values
   // ------------------------------------------------
-  if (tile.thread_rank() == 0) {
-    localUpdateAccumulator[tileId].clear();
-  }
+  localUpdateAccumulator[tileId].clearParallel(atomIdx, maxAtoms);
 
   atomNeighborhoodsArray[sharedIdx].clear();
 
@@ -427,8 +425,8 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
     atomNeighborhoodsArray[sharedIdx] = roundAtomNeighborhoodsArray[sharedIdx];
   }
   tile.sync();
-  if (tile.thread_rank() == 0 && validTile) {
-    outputAccumulator[outputIdx] = localUpdateAccumulator[tileId];
+  for (int word = atomIdx; word < fpSize / 32; word += maxAtoms) {
+    outputAccumulator[outputIdx].begin()[word] = localUpdateAccumulator[tileId].cbegin()[word];
   }
 }
 
