@@ -116,11 +116,18 @@ __device__ __forceinline__ void factorAugmentedSystem(Real* system, int32_t* piv
     }
     __syncthreads();
     const int trailingCols = stride - k - 1;
-    const int trailing     = (size - k - 1) * trailingCols;
-    for (int idx = static_cast<int>(threadIdx.x); idx < trailing; idx += blockDim.x) {
-      const int row = k + 1 + idx / trailingCols;
-      const int col = k + 1 + idx % trailingCols;
+    int row = k + 1 + static_cast<int>(threadIdx.x) / trailingCols;
+    int col = k + 1 + static_cast<int>(threadIdx.x) % trailingCols;
+    const int rowStep = static_cast<int>(blockDim.x) / trailingCols;
+    const int colStep = static_cast<int>(blockDim.x) % trailingCols;
+    while (row < size) {
       system[row * stride + col] -= system[row * stride + k] * system[k * stride + col];
+      row += rowStep;
+      col += colStep;
+      if (col >= stride) {
+        col -= trailingCols;
+        ++row;
+      }
     }
     __syncthreads();
   }
