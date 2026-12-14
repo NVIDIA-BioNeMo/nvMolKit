@@ -276,8 +276,8 @@ __device__ bool processTile(SearchShared&        shared,
   for (int chunkStart = 0; chunkStart < p.numWords; chunkStart += kWordChunk) {
     const int chunkWords = min(kWordChunk, p.numWords - chunkStart);
     for (int e = threadIdx.x; e < rows * chunkWords; e += kSearchBlockSize) {
-      const int row          = e / chunkWords;
-      const int word         = e % chunkWords;
+      const int row          = chunkWords == kWordChunk ? e / kWordChunk : e / chunkWords;
+      const int word         = chunkWords == kWordChunk ? e % kWordChunk : e % chunkWords;
       shared.tile[row][word] = p.libraryBits[static_cast<std::size_t>(start + row) * p.numWords + chunkStart + word];
     }
     __syncthreads();
