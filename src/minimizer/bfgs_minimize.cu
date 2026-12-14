@@ -1138,13 +1138,14 @@ bool BfgsBatchMinimizerT<real>::minimizeBatched(const int         numIters,
 
       int              lineSearchIter         = 0;
       constexpr double MAX_ITER_LINEAR_SEARCH = 1000;
-      while (lineSearchIter < MAX_ITER_LINEAR_SEARCH && lineSearchCountFinished() < numSystems) {
+      // Setup marks every active system unfinished, and compaction found at least one.
+      do {
         doLineSearchPerturb();
         cudaCheckError(cudaMemsetAsync(energyOutsDevice, 0, numSystems * sizeof(real), stream_));
         evaluateEnergy(scratchPositions_.data());
         doLineSearchPostEnergy(lineSearchIter);
         lineSearchIter++;
-      }
+      } while (lineSearchIter < MAX_ITER_LINEAR_SEARCH && lineSearchCountFinished() < numSystems);
       doLineSearchPostLoop();
     }
     setDirection();
