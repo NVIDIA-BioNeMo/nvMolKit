@@ -39,7 +39,7 @@ def _resolve_selection_output(result, output: OutputMode, *, maxmin: bool):
     indices_obj, last_distance = result
     indices = AsyncGpuResult(indices_obj)
     if output is OutputMode.RDKIT:
-        indices = tuple(int(index) for index in indices.numpy())
+        indices = tuple(indices.numpy().tolist())
     return (indices, float(last_distance)) if maxmin else indices
 
 

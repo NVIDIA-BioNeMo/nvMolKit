@@ -86,11 +86,16 @@ def _cluster_arrays_to_rdkit(cluster_ids_array, centroids_array) -> _RDKitCluste
     sorted_cluster_ids = cluster_ids_array[member_order]
     cluster_offsets = np.searchsorted(sorted_cluster_ids, np.arange(centroids_array.size + 1))
 
+    # Box each integer in bulk before slicing. Stable sort keeps original
+    # row order, and every row index occurs only once in member_order.
+    order = member_order.tolist()
+    bounds = cluster_offsets.tolist()
     clusters = []
-    for cluster_id, centroid_value in enumerate(centroids_array):
-        centroid = int(centroid_value)
-        members = member_order[cluster_offsets[cluster_id] : cluster_offsets[cluster_id + 1]]
-        clusters.append(tuple([centroid] + [int(member) for member in members if member != centroid]))
+    for cluster_id, centroid in enumerate(centroids_array.tolist()):
+        members = order[bounds[cluster_id] : bounds[cluster_id + 1]]
+        if centroid in members:
+            members.remove(centroid)
+        clusters.append((centroid, *members))
     return tuple(clusters)
 
 
