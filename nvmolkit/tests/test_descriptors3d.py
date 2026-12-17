@@ -945,7 +945,7 @@ def test_property_and_coordinate_contract_errors_are_clear():
     for name in ("PMI1", "WHIM"):
         np.testing.assert_array_equal(single_thread[name].numpy(), all_threads[name].numpy())
     with pytest.raises(ValueError, match="Thread count"):
-        Calc3DProperties(mol, ["PMI1"], hardwareOptions=HardwareOptions(preprocessingThreads=0))
+        Calc3DProperties(mol, ["PMI1"], hardwareOptions=HardwareOptions(preprocessingThreads=-2))
     with pytest.raises(TypeError, match="HardwareOptions"):
         Calc3DProperties(mol, ["PMI1"], hardwareOptions=WhimOptions())
     # Options for families that are not requested are ignored, even when invalid.

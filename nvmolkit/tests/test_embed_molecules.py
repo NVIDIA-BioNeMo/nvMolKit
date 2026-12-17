@@ -397,6 +397,22 @@ def test_embed_molecules_invalid_input():
     with pytest.raises(ValueError, match="Molecule at index 0 is None"):
         embed.EmbedMolecules([None], params)
 
+    mol = Chem.AddHs(Chem.MolFromSmiles("CCO"))
+    with pytest.raises(ValueError, match="Thread count must be positive"):
+        embed.EmbedMolecules([mol], params, hardwareOptions=HardwareOptions(preprocessingThreads=-2))
+
+
+def test_embed_molecules_zero_preprocessing_threads_uses_all_threads():
+    """preprocessingThreads=0 selects every available thread instead of being rejected."""
+    params = EmbedParameters()
+    params.useRandomCoords = True
+    params.randomSeed = 42
+    mol = Chem.AddHs(Chem.MolFromSmiles("CCO"))
+
+    embed.EmbedMolecules([mol], params, hardwareOptions=HardwareOptions(preprocessingThreads=0))
+
+    assert mol.GetNumConformers() == 1
+
 
 @pytest.mark.parametrize("rand_neg_eig", [False, True])
 def test_embed_molecules_eigenvalue_initialization(rand_neg_eig):
