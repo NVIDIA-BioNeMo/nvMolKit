@@ -390,7 +390,7 @@ static __device__ __forceinline__ real bendStretchEnergy(const auto* pos,
                                                          const real  restLen2,
                                                          const real  forceConst1,
                                                          const real  forceConst2) {
-  constexpr real prefactor = real{2.51210};
+  constexpr real prefactor = real{143.9325} * degreeToRadian;
 
   real       dx1, dy1, dz1, dx2, dy2, dz2;
   const real dist1Squared = distanceSquaredWithComponents(pos, idx1, idx2, dx1, dy1, dz1);
