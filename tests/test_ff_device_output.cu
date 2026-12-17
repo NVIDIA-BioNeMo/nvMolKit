@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "src/conformer/device_coord_result.h"
+#include "src/conformer/ff_device_collect.h"
 #include "src/minimizer/mmff_minimize.h"
 #include "src/minimizer/uff_minimize.h"
 #include "src/utils/cuda_error_check.h"
@@ -63,6 +64,22 @@ std::unique_ptr<RDKit::RWMol> embeddedMol(const std::string& smiles, int seed) {
 }
 
 }  // namespace
+
+TEST(FFDeviceInput, PreservesOrderAcrossCopyBoundaries) {
+  const std::vector<double> coords = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+  DeviceCoordResult         input;
+  input.positions.setFromVector(coords);
+  detail::DeviceInputIndex index;
+  index.sourceGpu      = 0;
+  index.atomStartsHost = {0, 1, 3, 5, 6};
+  AsyncDeviceVector<double> output(coords.size());
+
+  // Copy the first two conformers together, skip over the third, then come back for it.
+  detail::broadcastDeviceInputBatch(input, index, {0, 1, 3, 2}, {1, 2, 1, 2}, 0, output.stream(), output);
+
+  const std::vector<double> expected = {0, 1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 17, 9, 10, 11, 12, 13, 14};
+  EXPECT_EQ(downloadDeviceVector(output), expected);
+}
 
 TEST(MMFFDeviceOutput, EthanolMatchesShape) {
   auto ethanol = embeddedMol("CCO", 1234);

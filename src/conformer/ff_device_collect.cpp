@@ -255,16 +255,21 @@ void broadcastDeviceInputBatch(const DeviceCoordResult&   deviceInput,
   size_t dstAtomOffset = 0;
   for (size_t i = 0; i < batchSrcIndices.size(); ++i) {
     const int    srcIdx       = batchSrcIndices[i];
-    const int    natoms       = batchAtomCounts[i];
+    size_t       natoms       = static_cast<size_t>(batchAtomCounts[i]);
     const size_t srcAtomStart = static_cast<size_t>(index.atomStartsHost[srcIdx]);
+    // Consecutive atom ranges already have the desired destination order.
+    while (i + 1 < batchSrcIndices.size() &&
+           static_cast<size_t>(index.atomStartsHost[batchSrcIndices[i + 1]]) == srcAtomStart + natoms) {
+      natoms += static_cast<size_t>(batchAtomCounts[++i]);
+    }
     copyDeviceToDeviceAsync(positionsDevice.data() + dstAtomOffset * 3,
                             deviceInput.positions.data() + srcAtomStart * 3,
-                            static_cast<size_t>(natoms) * 3 * sizeof(double),
+                            natoms * 3 * sizeof(double),
                             index.sourceGpu,
                             deviceInput.positions.stream(),
                             executingGpu,
                             executingStream);
-    dstAtomOffset += static_cast<size_t>(natoms);
+    dstAtomOffset += natoms;
   }
 }
 
