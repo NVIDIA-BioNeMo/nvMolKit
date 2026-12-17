@@ -331,6 +331,9 @@ void accumulateMiniBatchResults(GpuExecutor&               executor,
 
   for (int i = 0; i < executor.plan.numPairsInMiniBatch; ++i) {
     const auto [targetIdx, queryIdx] = resolvePairIndices(i, ctx, hostBuffer);
+    if (ctx.queryNeedsFallback[queryIdx]) {
+      continue;
+    }
 
     const int queryAtoms      = ctx.queryAtomCounts[queryIdx];
     const int actualMatches   = hostBuffer.matchCounts[i];
@@ -390,6 +393,9 @@ void accumulateMiniBatchResultsBoolean(GpuExecutor&               executor,
 
   for (int i = 0; i < executor.plan.numPairsInMiniBatch; ++i) {
     const auto [targetIdx, queryIdx] = resolvePairIndices(i, ctx, hostBuffer);
+    if (ctx.queryNeedsFallback[queryIdx]) {
+      continue;
+    }
     if (hostBuffer.overflowFlags[i] != 0 && fallbackQueue != nullptr) {
       fallbackQueue->enqueue({targetIdx, queryIdx});
     } else if (hostBuffer.matchCounts[i] != 0) {
@@ -410,6 +416,9 @@ void accumulateMiniBatchResultsCounts(GpuExecutor&               executor,
 
   for (int i = 0; i < executor.plan.numPairsInMiniBatch; ++i) {
     const auto [targetIdx, queryIdx] = resolvePairIndices(i, ctx, hostBuffer);
+    if (ctx.queryNeedsFallback[queryIdx]) {
+      continue;
+    }
     if (hostBuffer.overflowFlags[i] != 0 && fallbackQueue != nullptr) {
       fallbackQueue->enqueue({targetIdx, queryIdx});
       continue;

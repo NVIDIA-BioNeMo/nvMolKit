@@ -37,6 +37,7 @@ struct ThreadWorkerContext {
   int const*              queryPipelineDepths   = nullptr;  ///< Pipeline stage depth (maxRecursiveDepth + 1, 0 if none)
   int const*              queryMaxDepths        = nullptr;
   int8_t const*           queryHasPatterns      = nullptr;
+  int8_t const*           queryNeedsFallback    = nullptr;  ///< 1 if the query is answered by the RDKit fallback only
   std::vector<int> const* targetAtomCounts      = nullptr;
   std::vector<int> const* targetOriginalIndices = nullptr;
   int                     numTargets            = 0;
