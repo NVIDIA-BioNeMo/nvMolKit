@@ -884,17 +884,24 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
     return;
   }
 
+  // Helper to detect conflicting values for the same property
+  auto checkConflict = [&](AtomQuery flag, auto currentVal, auto newVal) {
+    if ((flags & flag) && currentVal != newVal) {
+      flags |= AtomQueryNeverMatches;
+      return true;
+    }
+    return false;
+  };
+
   if (desc == "AtomType") {
-    const auto* eqQuery = static_cast<const RDKit::ATOM_EQUALS_QUERY*>(query);
-    int         typeVal = eqQuery->getVal();
-    if (typeVal >= 1000) {
-      flags |= AtomQueryAtomicNum | AtomQueryIsAromatic;
-      packed.setAtomicNum(typeVal - 1000);
-      packed.setIsAromatic(true);
-    } else {
-      flags |= AtomQueryAtomicNum | AtomQueryIsAliphatic;
-      packed.setAtomicNum(typeVal);
-      packed.setIsAromatic(false);
+    const auto* eqQuery    = static_cast<const RDKit::ATOM_EQUALS_QUERY*>(query);
+    const int   typeVal    = eqQuery->getVal();
+    const bool  isAromatic = typeVal >= 1000;
+    const int   atomicNum  = isAromatic ? typeVal - 1000 : typeVal;
+    if (!checkConflict(AtomQueryAtomicNum, packed.atomicNum(), static_cast<uint8_t>(atomicNum))) {
+      flags |= AtomQueryAtomicNum | (isAromatic ? AtomQueryIsAromatic : AtomQueryIsAliphatic);
+      packed.setAtomicNum(atomicNum);
+      packed.setIsAromatic(isAromatic);
     }
     return;
   }
@@ -915,15 +922,6 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
   }
 
   const auto* eqQuery = static_cast<const RDKit::ATOM_EQUALS_QUERY*>(query);
-
-  // Helper to detect conflicting values for the same property
-  auto checkConflict = [&](AtomQuery flag, auto currentVal, auto newVal) {
-    if ((flags & flag) && currentVal != newVal) {
-      flags |= AtomQueryNeverMatches;
-      return true;
-    }
-    return false;
-  };
 
   if (desc == "AtomAtomicNum") {
     if (!checkConflict(AtomQueryAtomicNum, packed.atomicNum(), static_cast<uint8_t>(eqQuery->getVal()))) {
