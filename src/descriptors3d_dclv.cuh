@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <type_traits>
 
 #include "src/descriptors3d.h"
 #include "src/descriptors3d_kernel.cuh"
@@ -421,6 +422,8 @@ template <typename Real> struct DclvNeighbor {
   Real y;
   Real z;
   Real radius;
+  Real probeThreshold;
+  Real vdwThreshold;
 };
 
 //! Whether a sphere of @p reach around (@p x, @p y, @p z) contains the point (@p vx, @p vy, @p vz); strict, as in
@@ -464,6 +467,9 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
                                                            const Real          probe,
                                                            const int           lane,
                                                            DclvNeighbor<Real>* neighbors) {
+  // The projection can round differently from dclvCovers in float, especially for coincident atoms.
+  constexpr bool kUseProjection = kProbe && kVdw && std::is_same_v<Real, double>;
+
   const Real px     = centered[atomIdx * 3 + 0];
   const Real py     = centered[atomIdx * 3 + 1];
   const Real pz     = centered[atomIdx * 3 + 2];
@@ -488,6 +494,13 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
     const unsigned ballot = __ballot_sync(0xffffffffu, isNeighbor);
     const int      slot   = numNeighbors + __popc(ballot & ((1u << lane) - 1u));
     if (isNeighbor && slot < kDclvNeighborCapacity) {
+      if constexpr (kUseProjection) {
+        // Compare the projected displacement with the surface-specific cutoff.
+        const Real d2            = candidate.x * candidate.x + candidate.y * candidate.y + candidate.z * candidate.z;
+        const Real probeReach    = candidate.radius + probe;
+        candidate.probeThreshold = (d2 - probeReach * probeReach) / (Real(2) * (radius + probe));
+        candidate.vdwThreshold   = (d2 - candidate.radius * candidate.radius) / (Real(2) * radius);
+      }
       neighbors[slot] = candidate;
     }
     numNeighbors += __popc(ballot);
@@ -511,8 +524,16 @@ __device__ __forceinline__ DclvAtomDots<Real> dclvAtomDots(const Real*         c
     bool       probeOpen = kProbe;
     bool       vdwOpen   = kVdw;
     if (cached) {
+      // Dot vectors come from rounded literals. Preserve their actual squared length.
+      const Real halfNorm = (ux * ux + uy * uy + uz * uz) * Real(0.5);
       for (int neighborIdx = 0; neighborIdx < numNeighbors && (probeOpen || vdwOpen); ++neighborIdx) {
         const auto& neighbor = neighbors[neighborIdx];
+        if constexpr (kUseProjection) {
+          const Real projection = neighbor.x * ux + neighbor.y * uy + neighbor.z * uz;
+          probeOpen             = probeOpen && !(projection > neighbor.probeThreshold + probeScale * halfNorm);
+          vdwOpen               = vdwOpen && !(projection > neighbor.vdwThreshold + radius * halfNorm);
+          continue;
+        }
         if constexpr (kProbe) {
           probeOpen =
             probeOpen &&
