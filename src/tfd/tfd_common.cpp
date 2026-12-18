@@ -24,9 +24,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <limits>
 #include <numeric>
 #include <stdexcept>
+#include <string>
 #include <unordered_set>
 
 #include "src/utils/duplicate_molecules.h"
@@ -519,6 +522,24 @@ std::vector<float> computeTorsionWeights(const RDKit::ROMol& mol,
   return computeTorsionWeightsImpl(mol, torsionList, bonds);
 }
 
+//! Pair indices n * (n - 1) / 2 are formed in int arithmetic, which overflows above this conformer count.
+constexpr int kMaxConformersPerMolecule = 46341;
+
+static void throwIfTooManyConformers(const int numConformers) {
+  if (numConformers > kMaxConformersPerMolecule) {
+    throw std::overflow_error("TFD supports at most " + std::to_string(kMaxConformersPerMolecule) +
+                              " conformers per molecule, got " + std::to_string(numConformers));
+  }
+}
+
+//! Offsets and sizes are stored as int, so totals beyond that range are rejected.
+static int checkedCount(const int64_t count, const char* what) {
+  if (count > static_cast<int64_t>(std::numeric_limits<int>::max())) {
+    throw std::overflow_error(std::string("Total number of ") + what + " exceeds int range");
+  }
+  return static_cast<int>(count);
+}
+
 // Sequential single-molecule builder (used as the building block for parallel batch builds)
 static TFDSystemHost buildTFDSystemImpl(const RDKit::ROMol& mol, const TFDComputeOptions& options) {
   TFDSystemHost system;
@@ -529,6 +550,7 @@ static TFDSystemHost buildTFDSystemImpl(const RDKit::ROMol& mol, const TFDComput
   if (numConformers == 0) {
     throw std::runtime_error("Molecule has no conformers");
   }
+  throwIfTooManyConformers(numConformers);
 
   // Get bonds once and reuse for torsion list and (optionally) weights
   auto        bonds       = getBondsForTorsions(mol, options.ignoreColinearBonds);
@@ -649,6 +671,7 @@ static MolExtraction extractMolData(const RDKit::ROMol& mol, const TFDComputeOpt
   if (ext.numConformers == 0) {
     throw std::runtime_error("Molecule has no conformers");
   }
+  throwIfTooManyConformers(ext.numConformers);
 
   auto bonds      = getBondsForTorsions(mol, options.ignoreColinearBonds);
   ext.torsionList = extractTorsionListImpl(mol, options.maxDevMode, options.symmRadius, bonds);
@@ -767,8 +790,9 @@ TFDSystemHost buildTFDSystem(const std::vector<const RDKit::ROMol*>& mols, const
     totalConfs += ext.numConformers;
     totalQuartets += ext.numQuartets;
     totalTors += ext.numTorsions;
-    totalDiheds += ext.numConformers * ext.numQuartets;
-    totalTfdOuts += ext.numConformers * (ext.numConformers - 1) / 2;
+    const int64_t confs = ext.numConformers;
+    totalDiheds         = checkedCount(totalDiheds + confs * ext.numQuartets, "dihedral angles");
+    totalTfdOuts        = checkedCount(totalTfdOuts + confs * (confs - 1) / 2, "conformer pairs");
   }
 
   // ---- Allocate the final system (single allocation per array) ----
