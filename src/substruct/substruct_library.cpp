@@ -145,10 +145,8 @@ class SubstructLibrary::Impl {
  public:
   Impl(SubstructSearchConfig config, bool usePatternFingerprints)
       : config_(std::move(config)),
-        usePatternFingerprints_(usePatternFingerprints) {
-    if (config_.algorithm == SubstructAlgorithm::VF2) {
-      throw std::invalid_argument("Substructure libraries support the GSI and DFS production backends");
-    }
+        usePatternFingerprints_(usePatternFingerprints),
+        deviceIds_(config_.gpuIds) {
     std::unordered_set<int> seenDevices;
     for (const int deviceId : config_.gpuIds) {
       if (deviceId < 0) {
@@ -158,7 +156,6 @@ class SubstructLibrary::Impl {
         throw std::invalid_argument("Substructure library GPU IDs must be unique");
       }
     }
-    deviceIds_ = config_.gpuIds;
   }
 
   ~Impl() noexcept {

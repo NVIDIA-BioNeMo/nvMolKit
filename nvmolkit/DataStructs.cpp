@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "nvmolkit/array_helpers.h"
+#include "nvmolkit/boost_python_utils.h"
 #include "src/fingerprint_search.h"
 #include "src/similarity.h"
 #include "src/utils/cuda_error_check.h"
@@ -65,7 +66,12 @@ boost::python::numpy::ndarray crossSimilarityCPUFromRawBuffers(const boost::pyth
   auto span1 = getSpanFromDictElems<std::uint32_t>(reinterpret_cast<void*>(data1Pointer), shapeOne);
   auto span2 = getSpanFromDictElems<std::uint32_t>(reinterpret_cast<void*>(data2Pointer), shapeTwo);
 
-  auto vec = compute(span1, span2, fpSize, stream);
+  // The Python caller owns the input buffers for the duration of the call.
+  // Conversion and NumPy ownership transfer both require the GIL.
+  auto vec = [&] {
+    const nvMolKit::ScopedGilRelease release;
+    return compute(span1, span2, fpSize, stream);
+  }();
 
   // Let the NumPy array own the result.
   auto  heapVec = std::make_unique<std::vector<double>>(std::move(vec));
@@ -249,7 +255,7 @@ class PyFingerprintSearchIndex {
 }  // namespace
 
 BOOST_PYTHON_MODULE(_DataStructs) {
-  boost::python::numpy::initialize();
+  boost::python::numpy::initialize(false);
   boost::python::def(
     "CrossTanimotoSimilarityRawBuffers",
     +[](const boost::python::dict& bitsOne, const boost::python::dict& bitsTwo, std::uintptr_t streamPtr) {

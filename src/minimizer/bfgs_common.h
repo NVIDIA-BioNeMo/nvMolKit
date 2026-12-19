@@ -17,6 +17,7 @@
 #define NVMOLKIT_BFGS_COMMON_H
 
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 #include "src/conformer/conformer_info.h"
@@ -45,6 +46,11 @@ struct BatchExecutionContext {
   std::vector<ScopedStream> streamPool;
   std::vector<int>          devicesPerThread;
 };
+
+/// Iteration limit for a requested maximum. A negative request means no limit.
+inline int resolveIterationLimit(const int maxIters) {
+  return maxIters < 0 ? std::numeric_limits<int>::max() : maxIters;
+}
 
 /// Set up GPU streams, thread counts, and batch sizing from hardware options.
 BatchExecutionContext setupBatchExecution(const BatchHardwareOptions& perfOptions);

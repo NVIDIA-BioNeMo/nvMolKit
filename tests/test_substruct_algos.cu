@@ -49,8 +49,6 @@ using nvMolKit::ScopedStream;
 using nvMolKit::SubstructOutputMode;
 using nvMolKit::TargetAtomBonds;
 using nvMolKit::TargetMoleculeView;
-using nvMolKit::vf2SearchGPU;
-using nvMolKit::VF2StateT;
 
 namespace {
 
@@ -74,21 +72,12 @@ constexpr int         kTestMaxBondsPerAtom = 4;
 class SyntheticMoleculeBuilder {
  public:
   explicit SyntheticMoleculeBuilder(int numAtoms) : numAtoms_(numAtoms) {
-    atomDataPacked_.resize(numAtoms);
-    bondTypeCounts_.resize(numAtoms);
-    targetAtomBonds_.resize(numAtoms);
-    queryAtomBonds_.resize(numAtoms);
-    atomQueryMasks_.resize(numAtoms);
-    atomQueryTrees_.resize(numAtoms);
-
-    for (int i = 0; i < numAtoms; ++i) {
-      atomDataPacked_[i]  = AtomDataPacked{};
-      bondTypeCounts_[i]  = BondTypeCounts{};
-      targetAtomBonds_[i] = TargetAtomBonds{};
-      queryAtomBonds_[i]  = QueryAtomBonds{};
-      atomQueryMasks_[i]  = AtomQueryMask{};
-      atomQueryTrees_[i]  = AtomQueryTree{};
-    }
+    atomDataPacked_.assign(numAtoms, AtomDataPacked{});
+    bondTypeCounts_.assign(numAtoms, BondTypeCounts{});
+    targetAtomBonds_.assign(numAtoms, TargetAtomBonds{});
+    queryAtomBonds_.assign(numAtoms, QueryAtomBonds{});
+    atomQueryMasks_.assign(numAtoms, AtomQueryMask{});
+    atomQueryTrees_.assign(numAtoms, AtomQueryTree{});
   }
 
   void setAtomicNum(int atomIdx, uint8_t atomicNum) {
@@ -217,36 +206,6 @@ struct AlgoTestParams {
 // =============================================================================
 
 template <std::size_t MaxTargetAtoms, std::size_t MaxQueryAtoms, int MaxBondsPerAtom>
-__global__ void testVF2SearchKernel(
-  TargetMoleculeView                                                    target,
-  QueryMoleculeView                                                     query,
-  typename BitMatrix2DView<MaxTargetAtoms, MaxQueryAtoms>::StorageType* labelMatrixStorage,
-  int                                                                   startingTargetAtom,
-  int*                                                                  matchCount,
-  int*                                                                  reportedCount,
-  int16_t*                                                              matchIndices,
-  int                                                                   maxMatches,
-  int                                                                   matchOffset,
-  int                                                                   maxMatchesToFind,
-  bool                                                                  countOnly) {
-  __shared__ VF2StateT<MaxQueryAtoms>            state;
-  BitMatrix2DView<MaxTargetAtoms, MaxQueryAtoms> labelMatrix(labelMatrixStorage);
-
-  vf2SearchGPU<MaxTargetAtoms, MaxQueryAtoms, MaxBondsPerAtom>(target,
-                                                               query,
-                                                               labelMatrix,
-                                                               state,
-                                                               startingTargetAtom,
-                                                               matchCount,
-                                                               reportedCount,
-                                                               matchIndices,
-                                                               maxMatches,
-                                                               matchOffset,
-                                                               maxMatchesToFind,
-                                                               countOnly);
-}
-
-template <std::size_t MaxTargetAtoms, std::size_t MaxQueryAtoms, int MaxBondsPerAtom>
 __global__ void testPopulateLabelMatrixKernel(
   TargetMoleculeView                                                    target,
   QueryMoleculeView                                                     query,
@@ -351,250 +310,6 @@ class SubstructAlgosTestBase : public ::testing::Test {
     cudaCheckError(cudaStreamSynchronize(stream_.stream()));
   }
 };
-
-// =============================================================================
-// VF2 Algorithm Tests
-// =============================================================================
-
-class VF2AlgoTest : public SubstructAlgosTestBase, public ::testing::WithParamInterface<AlgoTestParams> {};
-
-TEST_P(VF2AlgoTest, SingleAtomMatch) {
-  auto params = GetParam();
-
-  SyntheticMoleculeBuilder targetBuilder(1);
-  targetBuilder.setAtomicNum(0, 6);
-  targetBuilder.setDegree(0, 0);
-
-  SyntheticMoleculeBuilder queryBuilder(1);
-  queryBuilder.setAtomicNum(0, 6);
-  queryBuilder.setDegree(0, 0);
-
-  auto target = targetBuilder.buildTargetView(stream_.stream());
-  auto query  = queryBuilder.buildQueryView(stream_.stream());
-
-  using LabelStorage = typename BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms>::StorageType;
-  AsyncDeviceVector<LabelStorage> d_labelMatrix(1, stream_.stream());
-  AsyncDeviceVector<int>          d_matchCount(1, stream_.stream());
-  AsyncDeviceVector<int>          d_reportedCount(1, stream_.stream());
-  AsyncDeviceVector<int16_t>      d_matchIndices(16, stream_.stream());
-
-  d_matchCount.zero();
-  d_reportedCount.zero();
-  cudaCheckError(cudaStreamSynchronize(stream_.stream()));
-
-  LabelStorage h_labelMatrix;
-  h_labelMatrix.clear();
-  BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms> labelView(&h_labelMatrix);
-  labelView.set(0, 0, true);
-
-  cudaCheckError(cudaMemcpyAsync(d_labelMatrix.data(),
-                                 &h_labelMatrix,
-                                 sizeof(LabelStorage),
-                                 cudaMemcpyHostToDevice,
-                                 stream_.stream()));
-
-  testVF2SearchKernel<kTestMaxTargetAtoms, kTestMaxQueryAtoms, kTestMaxBondsPerAtom>
-    <<<1, 32, 0, stream_.stream()>>>(target,
-                                     query,
-                                     d_labelMatrix.data(),
-                                     0,
-                                     d_matchCount.data(),
-                                     d_reportedCount.data(),
-                                     d_matchIndices.data(),
-                                     params.maxMatches,
-                                     0,
-                                     params.maxMatchesToFind,
-                                     params.countOnly);
-  cudaCheckError(cudaStreamSynchronize(stream_.stream()));
-
-  int matchCount    = 0;
-  int reportedCount = 0;
-  cudaCheckError(cudaMemcpy(&matchCount, d_matchCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-  cudaCheckError(cudaMemcpy(&reportedCount, d_reportedCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-
-  EXPECT_EQ(matchCount, 1);
-  if (!params.countOnly && params.maxMatches > 0) {
-    EXPECT_EQ(reportedCount, 1);
-  }
-}
-
-TEST_P(VF2AlgoTest, SingleAtomNoMatch) {
-  auto params = GetParam();
-
-  SyntheticMoleculeBuilder targetBuilder(1);
-  targetBuilder.setAtomicNum(0, 6);
-
-  SyntheticMoleculeBuilder queryBuilder(1);
-  queryBuilder.setAtomicNum(0, 7);
-
-  auto target = targetBuilder.buildTargetView(stream_.stream());
-  auto query  = queryBuilder.buildQueryView(stream_.stream());
-
-  using LabelStorage = typename BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms>::StorageType;
-  AsyncDeviceVector<LabelStorage> d_labelMatrix(1, stream_.stream());
-  AsyncDeviceVector<int>          d_matchCount(1, stream_.stream());
-  AsyncDeviceVector<int>          d_reportedCount(1, stream_.stream());
-  AsyncDeviceVector<int16_t>      d_matchIndices(16, stream_.stream());
-
-  d_matchCount.zero();
-  d_reportedCount.zero();
-
-  LabelStorage h_labelMatrix;
-  h_labelMatrix.clear();
-
-  cudaCheckError(cudaMemcpyAsync(d_labelMatrix.data(),
-                                 &h_labelMatrix,
-                                 sizeof(LabelStorage),
-                                 cudaMemcpyHostToDevice,
-                                 stream_.stream()));
-
-  testVF2SearchKernel<kTestMaxTargetAtoms, kTestMaxQueryAtoms, kTestMaxBondsPerAtom>
-    <<<1, 32, 0, stream_.stream()>>>(target,
-                                     query,
-                                     d_labelMatrix.data(),
-                                     0,
-                                     d_matchCount.data(),
-                                     d_reportedCount.data(),
-                                     d_matchIndices.data(),
-                                     params.maxMatches,
-                                     0,
-                                     params.maxMatchesToFind,
-                                     params.countOnly);
-  cudaCheckError(cudaStreamSynchronize(stream_.stream()));
-
-  int matchCount = 0;
-  cudaCheckError(cudaMemcpy(&matchCount, d_matchCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-
-  EXPECT_EQ(matchCount, 0);
-}
-
-TEST_P(VF2AlgoTest, TwoAtomChainMultipleMatches) {
-  auto params = GetParam();
-
-  SyntheticMoleculeBuilder targetBuilder(3);
-  targetBuilder.buildLinearChain(6);
-
-  SyntheticMoleculeBuilder queryBuilder(2);
-  queryBuilder.buildLinearChain(6);
-
-  auto target = targetBuilder.buildTargetView(stream_.stream());
-  auto query  = queryBuilder.buildQueryView(stream_.stream());
-
-  using LabelStorage = typename BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms>::StorageType;
-  AsyncDeviceVector<LabelStorage> d_labelMatrix(1, stream_.stream());
-  AsyncDeviceVector<int>          d_matchCount(1, stream_.stream());
-  AsyncDeviceVector<int>          d_reportedCount(1, stream_.stream());
-  AsyncDeviceVector<int16_t>      d_matchIndices(100, stream_.stream());
-
-  d_matchCount.zero();
-  d_reportedCount.zero();
-
-  LabelStorage h_labelMatrix;
-  h_labelMatrix.clear();
-  BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms> labelView(&h_labelMatrix);
-  for (int t = 0; t < 3; ++t) {
-    for (int q = 0; q < 2; ++q) {
-      labelView.set(t, q, true);
-    }
-  }
-
-  cudaCheckError(cudaMemcpyAsync(d_labelMatrix.data(),
-                                 &h_labelMatrix,
-                                 sizeof(LabelStorage),
-                                 cudaMemcpyHostToDevice,
-                                 stream_.stream()));
-
-  for (int startAtom = 0; startAtom < 3; ++startAtom) {
-    testVF2SearchKernel<kTestMaxTargetAtoms, kTestMaxQueryAtoms, kTestMaxBondsPerAtom>
-      <<<1, 32, 0, stream_.stream()>>>(target,
-                                       query,
-                                       d_labelMatrix.data(),
-                                       startAtom,
-                                       d_matchCount.data(),
-                                       d_reportedCount.data(),
-                                       d_matchIndices.data(),
-                                       params.maxMatches,
-                                       0,
-                                       params.maxMatchesToFind,
-                                       params.countOnly);
-  }
-  cudaCheckError(cudaStreamSynchronize(stream_.stream()));
-
-  int matchCount = 0;
-  cudaCheckError(cudaMemcpy(&matchCount, d_matchCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-
-  if (params.maxMatchesToFind == 1) {
-    EXPECT_GE(matchCount, 1);
-  } else {
-    EXPECT_EQ(matchCount, 4);
-  }
-}
-
-INSTANTIATE_TEST_SUITE_P(Modes,
-                         VF2AlgoTest,
-                         ::testing::Values(AlgoTestParams{false, 100, -1},
-                                           AlgoTestParams{true, 0, -1},
-                                           AlgoTestParams{false, 100, 1}));
-
-TEST_F(SubstructAlgosTestBase, VF2ParamOutputBufferOverflow) {
-  SyntheticMoleculeBuilder targetBuilder(4);
-  targetBuilder.buildLinearChain(6);
-
-  SyntheticMoleculeBuilder queryBuilder(2);
-  queryBuilder.buildLinearChain(6);
-
-  auto target = targetBuilder.buildTargetView(stream_.stream());
-  auto query  = queryBuilder.buildQueryView(stream_.stream());
-
-  using LabelStorage = typename BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms>::StorageType;
-  AsyncDeviceVector<LabelStorage> d_labelMatrix(1, stream_.stream());
-  AsyncDeviceVector<int>          d_matchCount(1, stream_.stream());
-  AsyncDeviceVector<int>          d_reportedCount(1, stream_.stream());
-  AsyncDeviceVector<int16_t>      d_matchIndices(4, stream_.stream());
-
-  d_matchCount.zero();
-  d_reportedCount.zero();
-
-  LabelStorage h_labelMatrix;
-  h_labelMatrix.clear();
-  BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms> labelView(&h_labelMatrix);
-  for (int t = 0; t < 4; ++t) {
-    for (int q = 0; q < 2; ++q) {
-      labelView.set(t, q, true);
-    }
-  }
-
-  cudaCheckError(cudaMemcpyAsync(d_labelMatrix.data(),
-                                 &h_labelMatrix,
-                                 sizeof(LabelStorage),
-                                 cudaMemcpyHostToDevice,
-                                 stream_.stream()));
-
-  int smallMaxMatches = 2;
-  for (int startAtom = 0; startAtom < 4; ++startAtom) {
-    testVF2SearchKernel<kTestMaxTargetAtoms, kTestMaxQueryAtoms, kTestMaxBondsPerAtom>
-      <<<1, 32, 0, stream_.stream()>>>(target,
-                                       query,
-                                       d_labelMatrix.data(),
-                                       startAtom,
-                                       d_matchCount.data(),
-                                       d_reportedCount.data(),
-                                       d_matchIndices.data(),
-                                       smallMaxMatches,
-                                       0,
-                                       -1,
-                                       false);
-  }
-  cudaCheckError(cudaStreamSynchronize(stream_.stream()));
-
-  int matchCount    = 0;
-  int reportedCount = 0;
-  cudaCheckError(cudaMemcpy(&matchCount, d_matchCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-  cudaCheckError(cudaMemcpy(&reportedCount, d_reportedCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-
-  EXPECT_GT(matchCount, reportedCount);
-  EXPECT_EQ(reportedCount, smallMaxMatches);
-}
 
 // =============================================================================
 // GSI BFS Algorithm Tests (Parameterized)
@@ -1322,79 +1037,6 @@ TEST_F(SubstructAlgosTestBase, GSIPartialsExhausted) {
   EXPECT_GE(matchCount, 0);
   // Overflow flag MUST be set - buffers were exhausted
   EXPECT_EQ(overflowFlag, 1);
-}
-
-/**
- * @brief Test VF2 output buffer overflow detection.
- *
- * Uses a 20-atom target with a 10-atom query. With small maxMatches, the algorithm
- * finds more matches than it can store, demonstrating output buffer overflow.
- * VF2 doesn't have partial buffer overflow (uses stack-based DFS), only output overflow.
- */
-TEST_F(SubstructAlgosTestBase, VF2OutputBufferOverflow) {
-  constexpr int numTargetAtoms = 20;
-  constexpr int numQueryAtoms  = 10;
-
-  SyntheticMoleculeBuilder targetBuilder(numTargetAtoms);
-  targetBuilder.buildLinearChain(6);
-
-  SyntheticMoleculeBuilder queryBuilder(numQueryAtoms);
-  queryBuilder.buildLinearChain(6);
-
-  auto target = targetBuilder.buildTargetView(stream_.stream());
-  auto query  = queryBuilder.buildQueryView(stream_.stream());
-
-  using LabelStorage = typename BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms>::StorageType;
-  AsyncDeviceVector<LabelStorage> d_labelMatrix(1, stream_.stream());
-  AsyncDeviceVector<int>          d_matchCount(1, stream_.stream());
-  AsyncDeviceVector<int>          d_reportedCount(1, stream_.stream());
-  AsyncDeviceVector<int16_t>      d_matchIndices(100, stream_.stream());
-
-  d_matchCount.zero();
-  d_reportedCount.zero();
-
-  LabelStorage h_labelMatrix;
-  h_labelMatrix.clear();
-  BitMatrix2DView<kTestMaxTargetAtoms, kTestMaxQueryAtoms> labelView(&h_labelMatrix);
-  for (int t = 0; t < numTargetAtoms; ++t) {
-    for (int q = 0; q < numQueryAtoms; ++q) {
-      labelView.set(t, q, true);
-    }
-  }
-
-  cudaCheckError(cudaMemcpyAsync(d_labelMatrix.data(),
-                                 &h_labelMatrix,
-                                 sizeof(LabelStorage),
-                                 cudaMemcpyHostToDevice,
-                                 stream_.stream()));
-
-  // Limit output to only 3 matches
-  int smallMaxMatches = 3;
-  for (int startAtom = 0; startAtom < numTargetAtoms; ++startAtom) {
-    testVF2SearchKernel<kTestMaxTargetAtoms, kTestMaxQueryAtoms, kTestMaxBondsPerAtom>
-      <<<1, 32, 0, stream_.stream()>>>(target,
-                                       query,
-                                       d_labelMatrix.data(),
-                                       startAtom,
-                                       d_matchCount.data(),
-                                       d_reportedCount.data(),
-                                       d_matchIndices.data(),
-                                       smallMaxMatches,
-                                       0,
-                                       -1,
-                                       false);
-  }
-  cudaCheckError(cudaStreamSynchronize(stream_.stream()));
-
-  int matchCount    = 0;
-  int reportedCount = 0;
-  cudaCheckError(cudaMemcpy(&matchCount, d_matchCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-  cudaCheckError(cudaMemcpy(&reportedCount, d_reportedCount.data(), sizeof(int), cudaMemcpyDeviceToHost));
-
-  // 20-atom chain with 10-atom query: 22 matches (11 positions x 2 directions)
-  EXPECT_EQ(matchCount, 22);
-  EXPECT_EQ(reportedCount, smallMaxMatches);
-  EXPECT_GT(matchCount, reportedCount);
 }
 
 /**

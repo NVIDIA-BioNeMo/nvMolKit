@@ -447,6 +447,27 @@ def test_batched_forcefield_metadata_and_element_view(ff_factory):
 @pytest.mark.parametrize(
     "ff_factory",
     [
+        pytest.param(MMFFBatchedForcefield, id="mmff"),
+        pytest.param(UFFBatchedForcefield, id="uff"),
+    ],
+)
+def test_batched_forcefield_ignores_later_changes_to_input_list(ff_factory):
+    mols = [make_embedded_mol("CCO"), make_embedded_mol("CCCC")]
+    forcefield = ff_factory(mols)
+    forcefield.compute_energy()
+
+    mols[1] = make_embedded_mol("c1ccccc1")
+    mols.append(make_embedded_mol("CCC"))
+
+    assert len(forcefield) == 2
+    assert forcefield[1].num_atoms == 14
+    energies, _ = forcefield.minimize()
+    assert [len(mol_energies) for mol_energies in energies] == [1, 1]
+
+
+@pytest.mark.parametrize(
+    "ff_factory",
+    [
         pytest.param(lambda mols, precision: MMFFBatchedForcefield(mols, precision=precision), id="mmff"),
         pytest.param(lambda mols, precision: UFFBatchedForcefield(mols, precision=precision), id="uff"),
     ],
@@ -688,6 +709,23 @@ def test_mmff_batched_minimize_respects_maxiters_and_forcetol(precision):
             assert tight_energies[mol_idx][conf_idx] <= starting_energies[mol_idx][conf_idx] + 1e-6, (
                 "1-iter minimize should not increase energy above starting point"
             )
+
+
+@pytest.mark.parametrize(
+    "ff_cls",
+    [
+        pytest.param(MMFFBatchedForcefield, id="mmff"),
+        pytest.param(UFFBatchedForcefield, id="uff"),
+    ],
+)
+@pytest.mark.parametrize("minimizer_kind", ["BFGS", "FIRE"])
+def test_batched_minimize_negative_maxiters_runs_to_convergence(ff_cls, minimizer_kind):
+    mol = make_embedded_mol("CCOC(=O)C")
+    want_energies, _ = ff_cls([Chem.Mol(mol)]).minimize(maxIters=10000, minimizerKind=minimizer_kind)
+    got_energies, converged = ff_cls([Chem.Mol(mol)]).minimize(maxIters=-1, minimizerKind=minimizer_kind)
+
+    assert converged[0][0]
+    assert got_energies[0][0] == pytest.approx(want_energies[0][0], abs=1e-6)
 
 
 @pytest.mark.parametrize("batch_size", [0, 2])

@@ -228,9 +228,9 @@ class HardwareOptions:
             raise ImportError("nvmolkit._embedMolecules is not available; build native extensions")
         native = _embedMolecules.BatchHardwareOptions()
         native.preprocessingThreads = int(preprocessingThreads)
-        native.batchSize = int(batchSize)
         native.gpuIds = list(gpuIds) if gpuIds is not None else []
         self._native = native
+        self.batchSize = batchSize
         self.batchesPerGpu = batchesPerGpu  # reuses setter validation
 
     @property
@@ -249,7 +249,10 @@ class HardwareOptions:
 
     @batchSize.setter
     def batchSize(self, value: int) -> None:
-        self._native.batchSize = int(value)
+        value = int(value)
+        if value < -1:
+            raise ValueError("batchSize must be non-negative or -1 for default")
+        self._native.batchSize = value
 
     @property
     def batchesPerGpu(self) -> int:
