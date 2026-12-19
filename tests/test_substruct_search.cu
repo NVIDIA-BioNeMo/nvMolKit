@@ -14,7 +14,10 @@
 // limitations under the License.
 
 #include <GraphMol/MolOps.h>
+#include <GraphMol/QueryAtom.h>
+#include <GraphMol/QueryOps.h>
 #include <GraphMol/ROMol.h>
+#include <GraphMol/RWMol.h>
 #include <GraphMol/SmilesParse/SmartsWrite.h>
 #include <GraphMol/SmilesParse/SmilesParse.h>
 #include <gtest/gtest.h>
@@ -1198,6 +1201,33 @@ TEST_P(SubstructureSearchTest, ImpossibleChargeConstraint) {
       << rdkitMatches.size() << ")";
     EXPECT_EQ(results.matchCount(0, 0), 0)
       << "Impossible charge constraint [OX1;+0;-1] (charge 0 AND -1) should never match " << target;
+  }
+}
+
+TEST_P(SubstructureSearchTest, ValenceQueryAtoms) {
+  // Valence queries have no SMARTS primitive, so the query atoms are built directly
+  std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
+  std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;
+  parseMolecules({"C", "[CH4]", "ClC(Cl)(Cl)Cl", "CC(C)(C)C", "CC=O"}, {}, targetMols, queryMols);
+
+  for (auto* valenceQuery : {RDKit::makeAtomExplicitValenceQuery(4),
+                             RDKit::makeAtomExplicitValenceQuery(0),
+                             RDKit::makeAtomImplicitValenceQuery(3),
+                             RDKit::makeAtomImplicitValenceQuery(0)}) {
+    RDKit::QueryAtom atom;
+    atom.setQuery(valenceQuery);
+    auto query = std::make_unique<RDKit::RWMol>();
+    query->addAtom(&atom);
+    queryMols.push_back(std::move(query));
+  }
+
+  SubstructSearchResults results;
+  getSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), results, algorithm(), stream_.stream());
+
+  for (size_t t = 0; t < targetMols.size(); ++t) {
+    for (size_t q = 0; q < queryMols.size(); ++q) {
+      expectMatchesRDKit(results, *targetMols[t], *queryMols[q], static_cast<int>(t), static_cast<int>(q));
+    }
   }
 }
 
