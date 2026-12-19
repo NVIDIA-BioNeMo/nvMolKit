@@ -99,7 +99,7 @@ constexpr std::array<std::array<double, kNumEemElements>, 3> kEemHardness = {{
  */
 double writeEemParameters(const RDKit::ROMol& mol, double* electronegativity, double* hardness) {
   const double missing = std::numeric_limits<double>::quiet_NaN();
-  RDKit::RWMol kekule(mol);
+  RDKit::RWMol kekule(mol, /*quickCopy=*/true);
   try {
     RDKit::MolOps::Kekulize(kekule, true);
   } catch (const RDKit::MolSanitizeException&) {
