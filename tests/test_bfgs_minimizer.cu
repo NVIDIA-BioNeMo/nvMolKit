@@ -124,6 +124,24 @@ TEST(BFGSMinimizerTest, SinglePrecisionStorageAllocationAndIdentity) {
   }
 }
 
+TEST(BFGSMinimizerTest, RejectsBatchOverInverseHessianLimit) {
+  nvMolKit::BfgsBatchMinimizer bfgsMinimizer;
+
+  // Two 11000-atom systems: 2 * (3 * 11000)^2 inverse Hessian elements, above the 32-bit offset range.
+  const std::vector<int>           atomStartsHost = {0, 11000, 22000};
+  nvMolKit::AsyncDeviceVector<int> atomStarts(atomStartsHost.size());
+  atomStarts.setFromVector(atomStartsHost);
+
+  EXPECT_THROW(bfgsMinimizer.initialize(atomStartsHost,
+                                        atomStarts.data(),
+                                        nullptr,
+                                        nullptr,
+                                        nullptr,
+                                        nvMolKit::BfgsBackend::BATCHED,
+                                        nullptr),
+               std::invalid_argument);
+}
+
 TEST(BFGSMinimizerTest, CountFinishedLineSearch) {
   // Create a BFGS minimizer
   nvMolKit::BfgsBatchMinimizer bfgsMinimizer;
