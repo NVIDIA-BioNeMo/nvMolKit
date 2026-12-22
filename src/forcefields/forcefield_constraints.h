@@ -16,7 +16,9 @@
 #ifndef NVMOLKIT_FORCEFIELD_CONSTRAINTS_H
 #define NVMOLKIT_FORCEFIELD_CONSTRAINTS_H
 
+#include <algorithm>
 #include <cstddef>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -133,6 +135,25 @@ struct PerMolConstraints {
     }
   }
 };
+
+//! Throws if a constraint would be anchored to the RDKit conformer rather than to the device input the minimization
+//! starts from.
+inline void requireReferencePositionsForDeviceInput(const std::vector<PerMolConstraints>& constraints) {
+  const auto relativeToInput      = [](const auto& spec) { return spec.relative && spec.referenceIdx < 0; };
+  const bool anchoredToConformers = std::any_of(constraints.begin(), constraints.end(), [&](const auto& perMol) {
+    return std::any_of(perMol.position.begin(),
+                       perMol.position.end(),
+                       [](const auto& spec) { return spec.referenceIdx < 0; }) ||
+           std::any_of(perMol.distance.begin(), perMol.distance.end(), relativeToInput) ||
+           std::any_of(perMol.angle.begin(), perMol.angle.end(), relativeToInput) ||
+           std::any_of(perMol.torsion.begin(), perMol.torsion.end(), relativeToInput);
+  });
+  if (anchoredToConformers) {
+    throw std::invalid_argument(
+      "Device input coordinates are not supported with constraints that have no reference positions: "
+      "their anchors would be read from each mol's RDKit conformer rather than from the device input.");
+  }
+}
 
 }  // namespace nvMolKit::ForceFieldConstraints
 
