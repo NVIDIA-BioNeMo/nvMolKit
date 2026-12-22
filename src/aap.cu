@@ -445,13 +445,19 @@ __device__ __forceinline__ float warpSum(const Warp& warp, const float value) {
   return cg::reduce(warp, value, cg::plus<float>());
 }
 
-//! Subtracts the log-sum-exp of each row (or column) of the square transport plan, one warp per line.
-template <bool Rows> __device__ void normalizeLines(float* transport, const int squareSize) {
+//! Stores in @p normalizers the log-sum-exp of each row (or column) of transport - rowNormalizers - columnNormalizers,
+//! given the other axis's @p otherNormalizers. One warp per line.
+template <bool Rows>
+__device__ void normalizeLines(const float* transport,
+                               const int    squareSize,
+                               const float* otherNormalizers,
+                               float*       normalizers) {
   const Warp warp = thisWarp();
   const int  lane = static_cast<int>(warp.thread_rank());
   for (int line = static_cast<int>(warp.meta_group_rank()); line < squareSize; line += kWarps) {
-    const auto at = [&](const int offset) -> float& {
-      return Rows ? transport[line * kSharedStride + offset] : transport[offset * kSharedStride + line];
+    const auto at = [&](const int offset) {
+      return (Rows ? transport[line * kSharedStride + offset] : transport[offset * kSharedStride + line]) -
+             otherNormalizers[offset];
     };
     float maximum = -cuda::std::numeric_limits<float>::infinity();
     for (int offset = lane; offset < squareSize; offset += kWarpSize) {
@@ -463,21 +469,45 @@ template <bool Rows> __device__ void normalizeLines(float* transport, const int 
       sum += cuda::std::exp(at(offset) - maximum);
     }
     const float normalizer = maximum + cuda::std::log(warpSum(warp, sum));
+    if (lane == 0) {
+      normalizers[line] = normalizer;
+    }
+  }
+}
+
+//! Rewrites each row of @p transport from scores to (score - rowMaximum) / temperature and stores the maxima in
+//! @p rowMaxima, one warp per row. Shifting keeps the values and normalizers small, so small temperatures do not round
+//! away the normalization terms.
+__device__ void shiftRows(float* transport, const int squareSize, const float temperature, float* rowMaxima) {
+  const Warp warp = thisWarp();
+  const int  lane = static_cast<int>(warp.thread_rank());
+  for (int line = static_cast<int>(warp.meta_group_rank()); line < squareSize; line += kWarps) {
+    float* const row     = transport + line * kSharedStride;
+    float        maximum = -cuda::std::numeric_limits<float>::infinity();
     for (int offset = lane; offset < squareSize; offset += kWarpSize) {
-      at(offset) -= normalizer;
+      maximum = cuda::std::fmax(maximum, row[offset]);
+    }
+    maximum = warpMax(warp, maximum);
+    for (int offset = lane; offset < squareSize; offset += kWarpSize) {
+      row[offset] = (row[offset] - maximum) / temperature;
+    }
+    if (lane == 0) {
+      rowMaxima[line] = maximum;
     }
   }
 }
 
 //! Block-wide AAP similarity of one ordered pair. Every thread must call this; the result is valid in all threads.
+//! @p transport is written once and never modified afterwards; the normalized log transport plan is
+//! transport[row][column] - rowNormalizers[row] - columnNormalizers[column].
 //! Uses __syncthreads(): cg::thread_block::sync() emits a non-aligned barrier that costs registers here.
 __device__ float aapPairSimilarity(const AapDeviceView& view,
                                    const int            source,
                                    const int            candidate,
                                    const float          temperature,
                                    const int            iterations,
-                                   float*               affinity,
                                    float*               transport,
+                                   float*               normalizers,
                                    float*               partials) {
   const int thread         = static_cast<int>(cg::this_thread_block().thread_rank());
   const int leftStart      = static_cast<int>(view.moleculeAtomOffsets[source]);
@@ -485,6 +515,10 @@ __device__ float aapPairSimilarity(const AapDeviceView& view,
   const int leftCount      = static_cast<int>(view.moleculeAtomOffsets[source + 1]) - leftStart;
   const int candidateAtoms = static_cast<int>(view.moleculeAtomOffsets[candidate + 1]) - rightStart;
   const int squareSize     = max(leftCount, candidateAtoms);
+
+  float* rowNormalizers    = normalizers;
+  float* columnNormalizers = normalizers + kMaxAtoms;
+  float* rowMaxima         = normalizers + 2 * kMaxAtoms;
 
   for (int linear = thread; linear < squareSize * squareSize; linear += kThreads) {
     const int row    = linear / squareSize;
@@ -515,23 +549,29 @@ __device__ float aapPairSimilarity(const AapDeviceView& view,
         max(view.atomPathLengths[leftStart + row], view.atomPathLengths[rightStart + column]);
       score = static_cast<float>(overlap + 1) / static_cast<float>(2 * largestPathCount - overlap + 1);
     }
-    affinity[row * kSharedStride + column]  = score;
-    transport[row * kSharedStride + column] = score / temperature;
+    transport[row * kSharedStride + column] = score;
   }
+  for (int line = thread; line < squareSize; line += kThreads) {
+    columnNormalizers[line] = 0.0F;
+  }
+  __syncthreads();
+  shiftRows(transport, squareSize, temperature, rowMaxima);
   __syncthreads();
 
   for (int iteration = 0; iteration < iterations; ++iteration) {
-    normalizeLines<true>(transport, squareSize);
+    normalizeLines<true>(transport, squareSize, columnNormalizers, rowNormalizers);
     __syncthreads();
-    normalizeLines<false>(transport, squareSize);
+    normalizeLines<false>(transport, squareSize, rowNormalizers, columnNormalizers);
     __syncthreads();
   }
 
   float matched = 0.0F;
   for (int linear = thread; linear < leftCount * candidateAtoms; linear += kThreads) {
-    const int row    = linear / candidateAtoms;
-    const int column = linear % candidateAtoms;
-    matched += cuda::std::exp(transport[row * kSharedStride + column]) * affinity[row * kSharedStride + column];
+    const int   row      = linear / candidateAtoms;
+    const int   column   = linear % candidateAtoms;
+    const float logValue = transport[row * kSharedStride + column];
+    matched += cuda::std::exp(logValue - rowNormalizers[row] - columnNormalizers[column]) *
+               (logValue * temperature + rowMaxima[row]);
   }
   const Warp  warp      = thisWarp();
   const float warpTotal = warpSum(warp, matched);
@@ -558,8 +598,8 @@ __global__ void aapDistanceKernel(const AapDeviceView view,
                                   const float         temperature,
                                   const int           iterations,
                                   const Op            op) {
-  __shared__ float affinity[kMaxAtoms * kSharedStride];
   __shared__ float transport[kMaxAtoms * kSharedStride];
+  __shared__ float normalizers[3 * kMaxAtoms];
   __shared__ float partials[kWarps];
 
   const bool isThread0 = cg::this_thread_block().thread_rank() == 0;
@@ -576,7 +616,7 @@ __global__ void aapDistanceKernel(const AapDeviceView view,
       const float distance =
         view.groups[candidate] == view.groups[source] ?
           0.0F :
-          1.0F - aapPairSimilarity(view, source, candidate, temperature, iterations, affinity, transport, partials);
+          1.0F - aapPairSimilarity(view, source, candidate, temperature, iterations, transport, normalizers, partials);
       if (isThread0) {
         op.visit(state, ordinal, source == candidate, distance);
       }
