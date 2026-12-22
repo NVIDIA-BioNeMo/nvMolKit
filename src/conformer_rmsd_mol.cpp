@@ -42,12 +42,10 @@ AsyncDeviceVector<double> conformerRmsdMatrixMol(const RDKit::ROMol& mol,
     throw std::invalid_argument("Molecule has no atoms");
   }
 
-  const size_t  numCoords  = static_cast<size_t>(numConfs) * numAtoms * 3;
-  const int64_t numPairs64 = static_cast<int64_t>(numConfs) * (numConfs - 1) / 2;
-  if (numPairs64 > static_cast<int64_t>(std::numeric_limits<int>::max())) {
-    throw std::overflow_error("Number of conformer pairs exceeds maximum kernel grid size");
-  }
-  const int numPairs = static_cast<int>(numPairs64);
+  throwIfTooManyRmsdConformers(numConfs);
+
+  const size_t numCoords = static_cast<size_t>(numConfs) * numAtoms * 3;
+  const int    numPairs  = numConfs * (numConfs - 1) / 2;
 
   AsyncDeviceVector<double> devRmsd(numPairs, stream);
   // Layout: coords[conf * numAtoms * 3 + atom * 3 + xyz]
@@ -98,6 +96,7 @@ std::vector<AsyncDeviceVector<double>> conformerRmsdBatchMatrixMol(const std::ve
     if (na == 0 && nc >= 2) {
       throw std::invalid_argument("Molecule at index " + std::to_string(m) + " has no atoms");
     }
+    throwIfTooManyRmsdConformers(nc);
     numConfsVec[m]     = nc;
     numAtomsVec[m]     = na;
     coordOffsetsVec[m] = totalCoords;

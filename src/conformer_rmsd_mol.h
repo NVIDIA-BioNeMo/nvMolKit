@@ -40,7 +40,7 @@ namespace nvMolKit {
  * @return Device buffer of N*(N-1)/2 doubles in lower-triangle condensed order.
  *         Returns an empty (size 0) buffer if mol has fewer than 2 conformers.
  * @throws std::invalid_argument if the molecule has conformers but no atoms.
- * @throws std::overflow_error   if the number of pairs exceeds INT_MAX.
+ * @throws std::overflow_error   if the molecule has more than kMaxRmsdConformersPerMolecule conformers.
  */
 AsyncDeviceVector<double> conformerRmsdMatrixMol(const RDKit::ROMol& mol,
                                                  bool                prealigned            = false,
@@ -63,7 +63,8 @@ AsyncDeviceVector<double> conformerRmsdMatrixMol(const RDKit::ROMol& mol,
  *         Buffer m holds N_m*(N_m-1)/2 doubles; size 0 if mol m has < 2 conformers.
  * @throws std::invalid_argument if any pointer is null or any molecule has conformers
  *                               but no atoms.
- * @throws std::overflow_error   if cumulative pair count exceeds INT_MAX.
+ * @throws std::overflow_error   if a molecule has more than kMaxRmsdConformersPerMolecule conformers or the
+ *                               cumulative pair count exceeds INT_MAX.
  */
 std::vector<AsyncDeviceVector<double>> conformerRmsdBatchMatrixMol(const std::vector<const RDKit::ROMol*>& mols,
                                                                    bool         prealigned            = false,
