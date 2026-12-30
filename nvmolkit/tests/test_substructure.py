@@ -1540,7 +1540,7 @@ def test_match_buffer_request_beyond_limits_fails_cleanly():
     targets = [Chem.MolFromSmiles("C" * 50) for _ in range(4)]
     query = Chem.MolFromSmiles("C" * 42)
 
-    with pytest.raises(RuntimeError, match=r"Reduce .*batchSize"):
+    with pytest.raises(RuntimeError, match="match index slots per mini-batch"):
         getSubstructMatches(targets, [query], SubstructSearchConfig(maxMatches=100_000))
 
     results = getSubstructMatches(targets, [query], SubstructSearchConfig(maxMatches=5))

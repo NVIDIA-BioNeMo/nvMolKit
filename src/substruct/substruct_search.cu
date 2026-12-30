@@ -736,6 +736,13 @@ void runPipelinedSubstructSearch(const std::vector<const RDKit::ROMol*>& targets
     maxMatchIndicesPerMiniBatch = static_cast<size_t>(maxPairsPerBatch) * kMaxTargetAtoms * queryContext.maxQueryAtoms;
   }
 
+  // Per-pair match offsets within a mini-batch are 32-bit.
+  if (maxMatchIndicesPerMiniBatch > static_cast<size_t>(std::numeric_limits<int>::max())) {
+    throw std::runtime_error("Substructure search would require " + std::to_string(maxMatchIndicesPerMiniBatch) +
+                             " match index slots per mini-batch, exceeding the maximum of " +
+                             std::to_string(std::numeric_limits<int>::max()) + ". Reduce batchSize or maxMatches.");
+  }
+
   const int    poolSize = std::max(1, effectivePreprocessingThreads) * 2;
   const size_t perBufferSize =
     computePinnedHostBufferBytes(maxPairsPerBatch, maxMatchIndicesPerMiniBatch, maxPatternsPerDepth);
@@ -751,12 +758,6 @@ void runPipelinedSubstructSearch(const std::vector<const RDKit::ROMol*>& targets
                              std::to_string(maxAllowed / (1024 * 1024)) +
                              " MB). "
                              "Reduce workerThreads, executorsPerRunner, or batchSize.");
-  }
-  // Per-pair match offsets within a mini-batch are 32-bit.
-  if (maxMatchIndicesPerMiniBatch > static_cast<size_t>(std::numeric_limits<int>::max())) {
-    throw std::runtime_error("Substructure search would require " + std::to_string(maxMatchIndicesPerMiniBatch) +
-                             " match index slots per mini-batch, exceeding the maximum of " +
-                             std::to_string(std::numeric_limits<int>::max()) + ". Reduce batchSize or maxMatches.");
   }
 
   PinnedHostBufferPool  localBufferPool;
