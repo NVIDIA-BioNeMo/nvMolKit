@@ -1373,7 +1373,8 @@ TEST_P(MMffGpuDegenerateGeometry, CoincidentChargedAtoms) {
   std::vector<double> wantGradients(positions.size(), 0.0);
   referenceForceField->calcGrad(positions.data(), wantGradients.data());
   const std::vector<double> gotGrad = getGradientTermViaForcefield(systemHost, FFTerm::Elec, GetParam());
-  EXPECT_THAT(gotGrad, ::testing::Pointwise(::testing::DoubleNear(gradientTolerance()), wantGradients));
+  // The fallback gradient is only 0.02 per component, below the usual single-precision tolerance.
+  EXPECT_THAT(gotGrad, ::testing::Pointwise(::testing::DoubleNear(GRAD_TOL), wantGradients));
 }
 
 TEST_P(MMffGpuDegenerateGeometry, CollinearTorsion) {
