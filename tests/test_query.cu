@@ -355,6 +355,21 @@ TEST(QueryCompositeTest, ExcessiveOrBranchesThrows) {
   EXPECT_THROW(nvMolKit::addQueryToBatch(mol.get(), batch), std::runtime_error);
 }
 
+TEST(QueryCompositeTest, OrBranchesOneOverLimitThrows) {
+  // 128 alternatives with one negated need 128 leaves + 1 NOT + 127 ORs = 256 scratch slots.
+  std::string smarts = "[!#1";
+  for (int i = 2; i <= 128; ++i) {
+    smarts += ",#" + std::to_string(i);
+  }
+  smarts += "]";
+
+  auto mol = makeQuery(smarts);
+  ASSERT_NE(mol, nullptr);
+
+  MoleculesHost batch;
+  EXPECT_THROW(nvMolKit::addQueryToBatch(mol.get(), batch), std::runtime_error);
+}
+
 TEST(QueryCompositeTest, FragmentQueryThrows) {
   auto mol = makeQuery("C.C");
   ASSERT_NE(mol, nullptr);

@@ -76,7 +76,8 @@ void populateAtomScalars(const RDKit::Atom* atom, AtomDataPacked& packed, const 
   // SMARTS AtomHCount includes both implicit hydrogens and explicit hydrogen
   // neighbors (including isotopes such as deuterium).
   packed.setNumExplicitHs(atom->getTotalNumHs(true));
-  packed.setExplicitValence(compat::getExplicitValence(atom));
+  // RDKit's explicit valence query leaves out explicit hydrogens.
+  packed.setExplicitValence(compat::getExplicitValence(atom) - atom->getNumExplicitHs());
   packed.setImplicitValence(compat::getImplicitValence(atom));
   packed.setTotalValence(atom->getTotalValence());
   packed.setFormalCharge(atom->getFormalCharge());
@@ -977,6 +978,16 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
     if (!checkConflict(AtomQueryTotalValence, packed.totalValence(), static_cast<uint8_t>(eqQuery->getVal()))) {
       flags |= AtomQueryTotalValence;
       packed.setTotalValence(eqQuery->getVal());
+    }
+  } else if (desc == "AtomExplicitValence") {
+    if (!checkConflict(AtomQueryExplicitValence, packed.explicitValence(), static_cast<uint8_t>(eqQuery->getVal()))) {
+      flags |= AtomQueryExplicitValence;
+      packed.setExplicitValence(eqQuery->getVal());
+    }
+  } else if (desc == "AtomImplicitValence") {
+    if (!checkConflict(AtomQueryImplicitValence, packed.implicitValence(), static_cast<uint8_t>(eqQuery->getVal()))) {
+      flags |= AtomQueryImplicitValence;
+      packed.setImplicitValence(eqQuery->getVal());
     }
   } else if (desc == "AtomRingBondCount") {
     int val = eqQuery->getVal();

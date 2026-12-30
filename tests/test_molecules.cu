@@ -108,7 +108,7 @@ int getExpectedAtomProperty(const RDKit::ROMol* mol, int atomIdx, AtomProperty p
     case AtomProperty::NumExplicitHs:
       return atom->getTotalNumHs();
     case AtomProperty::ExplicitValence:
-      return nvMolKit::compat::getExplicitValence(atom);
+      return nvMolKit::compat::getExplicitValence(atom) - static_cast<int>(atom->getNumExplicitHs());
     case AtomProperty::ImplicitValence:
       return nvMolKit::compat::getImplicitValence(atom);
     case AtomProperty::FormalCharge:

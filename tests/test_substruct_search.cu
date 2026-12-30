@@ -14,7 +14,10 @@
 // limitations under the License.
 
 #include <GraphMol/MolOps.h>
+#include <GraphMol/QueryAtom.h>
+#include <GraphMol/QueryOps.h>
 #include <GraphMol/ROMol.h>
+#include <GraphMol/RWMol.h>
 #include <GraphMol/SmilesParse/SmartsWrite.h>
 #include <GraphMol/SmilesParse/SmilesParse.h>
 #include <gtest/gtest.h>
@@ -1201,6 +1204,33 @@ TEST_P(SubstructureSearchTest, ImpossibleChargeConstraint) {
   }
 }
 
+TEST_P(SubstructureSearchTest, ValenceQueryAtoms) {
+  // Valence queries have no SMARTS primitive, so the query atoms are built directly
+  std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
+  std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;
+  parseMolecules({"C", "[CH4]", "ClC(Cl)(Cl)Cl", "CC(C)(C)C", "CC=O"}, {}, targetMols, queryMols);
+
+  for (auto* valenceQuery : {RDKit::makeAtomExplicitValenceQuery(4),
+                             RDKit::makeAtomExplicitValenceQuery(0),
+                             RDKit::makeAtomImplicitValenceQuery(3),
+                             RDKit::makeAtomImplicitValenceQuery(0)}) {
+    RDKit::QueryAtom atom;
+    atom.setQuery(valenceQuery);
+    auto query = std::make_unique<RDKit::RWMol>();
+    query->addAtom(&atom);
+    queryMols.push_back(std::move(query));
+  }
+
+  SubstructSearchResults results;
+  getSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), results, algorithm(), stream_.stream());
+
+  for (size_t t = 0; t < targetMols.size(); ++t) {
+    for (size_t q = 0; q < queryMols.size(); ++q) {
+      expectMatchesRDKit(results, *targetMols[t], *queryMols[q], static_cast<int>(t), static_cast<int>(q));
+    }
+  }
+}
+
 TEST_P(SubstructureSearchTest, WildcardAtoms) {
   // Tests that wildcard atoms (*) with empty boolean trees correctly match any atom
   const std::string target = "CCCCCC";   // hexane
@@ -2102,6 +2132,38 @@ TEST_P(RecursiveSubstructureSearchTest, DeepRecursionDepthFallback) {
       << "Target " << t << " should match RDKit results via fallback";
   }
 }
+
+TEST_P(RecursiveSubstructureSearchTest, DeepRecursionNegatedFallback) {
+  std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
+  std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;
+
+  // Negated recursive terms over 4 nested levels
+  parseMolecules({"CC", "CCCCO"},
+                 {"[C;!$([#6;$([#6;$([#6;$([#6])])])])]", "[!$(C[$(C[$(C[$(CO)])])])]"},
+                 targetMols,
+                 queryMols);
+
+  SubstructSearchResults results;
+  getSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), results, algorithm(), stream_.stream());
+
+  HasSubstructMatchResults boolResults;
+  hasSubstructMatch(getRawPtrs(targetMols), getRawPtrs(queryMols), boolResults, algorithm(), stream_.stream());
+
+  std::vector<int> counts;
+  countSubstructMatches(getRawPtrs(targetMols), getRawPtrs(queryMols), counts, algorithm(), stream_.stream());
+  ASSERT_EQ(counts.size(), targetMols.size() * queryMols.size());
+
+  for (int t = 0; t < results.numTargets; ++t) {
+    for (int q = 0; q < results.numQueries; ++q) {
+      auto rdkitMatches = getRDKitSubstructMatches(*targetMols[t], *queryMols[q], false);
+      EXPECT_EQ(results.matchCount(t, q), static_cast<int>(rdkitMatches.size())) << "Target " << t << ", Query " << q;
+      EXPECT_EQ(boolResults.matches(t, q), !rdkitMatches.empty()) << "Target " << t << ", Query " << q;
+      EXPECT_EQ(counts[t * results.numQueries + q], static_cast<int>(rdkitMatches.size()))
+        << "Target " << t << ", Query " << q;
+    }
+  }
+}
+
 TEST_P(RecursiveSubstructureSearchTest, DeepRecursionMixedWithNormalQueries) {
   std::vector<std::unique_ptr<RDKit::ROMol>> targetMols;
   std::vector<std::unique_ptr<RDKit::ROMol>> queryMols;

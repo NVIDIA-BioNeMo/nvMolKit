@@ -242,11 +242,10 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
   // ------------------------------------------------
   // Set up initial values
   // ------------------------------------------------
-  if (tile.thread_rank() == 0) {
-    localUpdateAccumulator[tileId].clear();
-  }
+  localUpdateAccumulator[tileId].clearParallel(atomIdx, maxAtoms);
 
   atomNeighborhoodsArray[sharedIdx].clear();
+  roundAtomNeighborhoodsArray[sharedIdx].clear();
 
   // This is equivalent to atom->getDegree() == 0
   // It also takes care of the case where we're > the number of atoms in the molecule.
@@ -380,15 +379,10 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
       foundInPrevious = isDeadAtom(deadAtomsArray, tileOffset + origIndex);
     }
 
-    // First check the current round for duplicates, ordered smaller than the current index.
-    // This is a bit of a mess, but we need to check all the previous atoms in the current round
-    tile.sync();  // To make sure sortOrderings is populated.
-
-    bool foundInThisRound = findMatchingNeighborhood<maxAtoms>(
-      thisSortedNeighborhood,
-      cuda::std::span(roundAtomNeighborhoodsArray + tileOffset, nAtomsInMolecule),  // full original-indexed view
-      cuda::std::span(sortOrderings + tileOffset, atomIdx));  // only check earlier sorted positions
-
+    // The sort orders by neighborhood first, so equal neighborhoods are adjacent. An entry that matches the one
+    // before it is a duplicate; only the first of each group (lowest invariant, then atom index) is kept.
+    const bool foundInThisRound =
+      activeThread && atomIdx > 0 && cuda::std::get<0>(sharedAccums[sharedIdx - 1].Alias()) == thisSortedNeighborhood;
     tile.sync();
     if (activeThread && foundInThisRound) {
       setDeadAtom(deadAtomsArray, tileOffset + static_cast<int>(origIndex), true);
@@ -396,7 +390,8 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
     }
     tile.sync();
 
-    for (int prevRadius = 0; activeThread && prevRadius < envAndNeighborhoodOffset; prevRadius++) {
+    // Live neighborhoods contain a bond, so the empty radius-zero history cannot match.
+    for (int prevRadius = 1; !foundInPrevious && prevRadius < envAndNeighborhoodOffset; prevRadius++) {
       if (findMatchingNeighborhood<maxAtoms>(
             thisSortedNeighborhood,
             cuda::std::span(allSeenNeighborhoodsThisMol.subspan(prevRadius * maxAtoms, nAtomsInMolecule)),
@@ -409,9 +404,9 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
     }
 
     if (activeThread && !foundInPrevious) {
-      // Note we're writing in thread order here, not using the original ordering.
-      // TODO maybe use bloom filter since we don't need the actual values, just need to know if it's in there.
-      allSeenNeighborhoodsThisMol[envAndNeighborhoodOffset * maxAtoms + atomIdx] = thisSortedNeighborhood;
+      if (radius + 1 < maxRadius) {
+        allSeenNeighborhoodsThisMol[envAndNeighborhoodOffset * maxAtoms + atomIdx] = thisSortedNeighborhood;
+      }
 
       bit = nextInvariantsArray[tileOffset + static_cast<int>(origIndex)] % fpSize;
       // TODO maybe a block reduce instead with thread 0 writeout.
@@ -427,8 +422,8 @@ __global__ void morganFingerprintKernelBatch(const cuda::std::span<std::uint32_t
     atomNeighborhoodsArray[sharedIdx] = roundAtomNeighborhoodsArray[sharedIdx];
   }
   tile.sync();
-  if (tile.thread_rank() == 0 && validTile) {
-    outputAccumulator[outputIdx] = localUpdateAccumulator[tileId];
+  for (int word = atomIdx; word < fpSize / 32; word += maxAtoms) {
+    outputAccumulator[outputIdx].begin()[word] = localUpdateAccumulator[tileId].cbegin()[word];
   }
 }
 

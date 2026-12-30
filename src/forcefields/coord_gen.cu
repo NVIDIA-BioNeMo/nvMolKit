@@ -99,7 +99,7 @@ __global__ void projectDistancesToPositions(const int      matrixDim,
   int negativeEigenvalueIdx = 0;
 
   for (int j = 0; j < coordinateDim; j++) {
-    if (j >= coordinateDimensions[batchIdx]) {
+    if (j >= coordinateDimensions[batchIdx] || j >= numAtomsInBatchElement) {
       positions[coordinateDim * (startAtomIdx + idxWithinBatch) + j] = 0.0;
       continue;
     }

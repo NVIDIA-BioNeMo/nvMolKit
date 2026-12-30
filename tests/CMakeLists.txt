@@ -292,6 +292,7 @@ target_link_libraries(
           uff_batched_forcefield
           rdkit_mmff_flattened
           rdkit_uff_flattened
+          ff_device_collect
           ff_utils
           ff_kernel_utils
           forcefield_constraints

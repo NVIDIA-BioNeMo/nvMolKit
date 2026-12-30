@@ -163,7 +163,8 @@ struct AtomQueryTree {
 
 static_assert(sizeof(AtomQueryTree) == 4, "AtomQueryTree must be exactly 4 bytes");
 
-constexpr int kMaxBoolScratchSize = 256;
+//! One scratch slot per instruction; AtomQueryTree stores the instruction count in a uint8_t.
+constexpr int kMaxBoolScratchSize = 255;
 /**
  * @brief Evaluate a boolean expression tree for atom matching.
  *

@@ -567,8 +567,8 @@ void BfgsBatchMinimizerT<real>::initialize(const std::vector<int>& atomStartsHos
   }
   hessianStarts_.resize(numSystems + 1);
   hessianStarts_.setFromVector(hessianStartsHost_);
+  // Both backends initialize each active matrix to identity before use.
   inverseHessian_.resize(hessianStartsHost_.back());
-  inverseHessian_.zero();
 
   const int numStateTerms = atomStartsHost.back() * dataDim_;
   scratchPositions_.resize(numStateTerms);
