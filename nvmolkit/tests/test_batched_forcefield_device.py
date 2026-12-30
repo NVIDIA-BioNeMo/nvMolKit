@@ -118,6 +118,23 @@ def test_minimize_device_continues_from_previous_call(ff_cls, minimizer_kind, co
 
 
 @pytest.mark.parametrize("ff_cls", [MMFFBatchedForcefield, UFFBatchedForcefield])
+def test_first_device_minimize_uses_edited_conformers(ff_cls, two_mols):
+    """Conformers edited after the wrapper is built are the starting point of the first DEVICE-mode minimize."""
+    edited = [Chem.Mol(m) for m in two_mols]
+    ff = ff_cls(edited)
+    ff.compute_energy()
+    for mol in edited:
+        for conf in mol.GetConformers():
+            conf.SetPositions(conf.GetPositions() * 1.1)
+    ff_fresh = ff_cls([Chem.Mol(m) for m in edited])
+
+    result = ff.minimize(maxIters=3, output=CoordinateOutput.DEVICE)
+    expected = ff_fresh.minimize(maxIters=3, output=CoordinateOutput.DEVICE)
+
+    assert result.energies.torch().tolist() == pytest.approx(expected.energies.torch().tolist(), abs=1e-6)
+
+
+@pytest.mark.parametrize("ff_cls", [MMFFBatchedForcefield, UFFBatchedForcefield])
 def test_constraint_added_after_device_minimize_keeps_positions(ff_cls, two_mols):
     """A constraint added after a DEVICE-mode minimize is anchored at, and continues from, the minimized positions."""
     ff_host = ff_cls([Chem.Mol(m) for m in two_mols])

@@ -18,6 +18,7 @@
 #include <boost/python.hpp>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -444,12 +445,18 @@ class NativeMMFFBatchedForcefield {
         "coordinates. Use the standalone MMFFOptimizeMoleculesConfs(output=DEVICE, targetGpu=...) "
         "API for cross-GPU consolidation, or construct the wrapper on the desired GPU.");
     }
-    const auto kind   = parseMinimizerKind(minimizerKind);
-    const auto start  = makeDeviceInput(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, gpuId_);
-    auto       result = [&] {
+    const auto                                 kind = parseMinimizerKind(minimizerKind);
+    // Unless a DEVICE-mode minimize has moved past them, start from the RDKit conformers, which the caller may have
+    // edited.
+    std::optional<nvMolKit::DeviceCoordResult> start;
+    if (positionsAheadOfConformers_) {
+      start = makeDeviceInput(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, gpuId_);
+    }
+    const nvMolKit::DeviceCoordResult* deviceInput = start.has_value() ? &*start : nullptr;
+    auto                               result      = [&] {
       const nvMolKit::ScopedGilRelease release;
       return kind == MinimizerKind::FIRE ?
-                     nvMolKit::MMFF::MMFFMinimizeMoleculesConfsFire(mols_,
+                                                  nvMolKit::MMFF::MMFFMinimizeMoleculesConfsFire(mols_,
                                                               maxIters,
                                                               fireOptions,
                                                               properties_,
@@ -459,8 +466,8 @@ class NativeMMFFBatchedForcefield {
                                                               nvMolKit::CoordinateOutput::DEVICE,
                                                               gpuId_,
                                                               precision_,
-                                                              &start) :
-                     nvMolKit::MMFF::MMFFMinimizeMoleculesConfs(mols_,
+                                                              deviceInput) :
+                                                  nvMolKit::MMFF::MMFFMinimizeMoleculesConfs(mols_,
                                                           maxIters,
                                                           gradTol,
                                                           properties_,
@@ -469,7 +476,7 @@ class NativeMMFFBatchedForcefield {
                                                           nvMolKit::BfgsBackend::HYBRID,
                                                           nvMolKit::CoordinateOutput::DEVICE,
                                                           gpuId_,
-                                                          &start,
+                                                          deviceInput,
                                                           precision_);
     }();
     if (!result.device.has_value()) {
@@ -495,6 +502,9 @@ class NativeMMFFBatchedForcefield {
   // Per-conformer coordinates of one molecule when a DEVICE-mode minimize has moved them past its RDKit conformers,
   // otherwise None.
   bp::object positionsAheadOfConformers(const int molIdx) {
+    if (molIdx < 0 || molIdx >= static_cast<int>(mols_.size())) {
+      throw std::out_of_range("Molecule index " + std::to_string(molIdx) + " out of range");
+    }
     if (!positionsAheadOfConformers_ ||
         numConformersPerMol_[molIdx] != static_cast<int>(mols_[molIdx]->getNumConformers())) {
       return {};
@@ -655,12 +665,18 @@ class NativeUFFBatchedForcefield {
         "coordinates. Use the standalone UFFOptimizeMoleculesConfs(output=DEVICE, targetGpu=...) "
         "API for cross-GPU consolidation, or construct the wrapper on the desired GPU.");
     }
-    const auto kind   = parseMinimizerKind(minimizerKind);
-    const auto start  = makeDeviceInput(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, gpuId_);
-    auto       result = [&] {
+    const auto                                 kind = parseMinimizerKind(minimizerKind);
+    // Unless a DEVICE-mode minimize has moved past them, start from the RDKit conformers, which the caller may have
+    // edited.
+    std::optional<nvMolKit::DeviceCoordResult> start;
+    if (positionsAheadOfConformers_) {
+      start = makeDeviceInput(positionsDevice_, forcefield_->atomStartsHost(), numConformersPerMol_, gpuId_);
+    }
+    const nvMolKit::DeviceCoordResult* deviceInput = start.has_value() ? &*start : nullptr;
+    auto                               result      = [&] {
       const nvMolKit::ScopedGilRelease release;
       return kind == MinimizerKind::FIRE ?
-                     nvMolKit::UFF::UFFMinimizeMoleculesConfsFire(mols_,
+                                                  nvMolKit::UFF::UFFMinimizeMoleculesConfsFire(mols_,
                                                             maxIters,
                                                             fireOptions,
                                                             vdwThresholds_,
@@ -670,8 +686,8 @@ class NativeUFFBatchedForcefield {
                                                             nvMolKit::CoordinateOutput::DEVICE,
                                                             gpuId_,
                                                             precision_,
-                                                            &start) :
-                     nvMolKit::UFF::UFFMinimizeMoleculesConfs(mols_,
+                                                            deviceInput) :
+                                                  nvMolKit::UFF::UFFMinimizeMoleculesConfs(mols_,
                                                         maxIters,
                                                         gradTol,
                                                         vdwThresholds_,
@@ -680,7 +696,7 @@ class NativeUFFBatchedForcefield {
                                                         hwOpts_,
                                                         nvMolKit::CoordinateOutput::DEVICE,
                                                         gpuId_,
-                                                        &start,
+                                                        deviceInput,
                                                         precision_);
     }();
     if (!result.device.has_value()) {
@@ -704,6 +720,9 @@ class NativeUFFBatchedForcefield {
   // Per-conformer coordinates of one molecule when a DEVICE-mode minimize has moved them past its RDKit conformers,
   // otherwise None.
   bp::object positionsAheadOfConformers(const int molIdx) {
+    if (molIdx < 0 || molIdx >= static_cast<int>(mols_.size())) {
+      throw std::out_of_range("Molecule index " + std::to_string(molIdx) + " out of range");
+    }
     if (!positionsAheadOfConformers_ ||
         numConformersPerMol_[molIdx] != static_cast<int>(mols_[molIdx]->getNumConformers())) {
       return {};
