@@ -465,6 +465,13 @@ TEST(MorganFingerprintGpuTest, ThrowsRequestingCpuBackendGpuBuffer) {
   ASSERT_THROW(generator.GetFingerprintsGpuBuffer<1024>({Singlemol.get()}, nullptr, options), std::runtime_error);
 }
 
+TEST(MorganFingerprintGpuTest, GpuBufferDefaultOptions) {
+  auto       mol        = std::unique_ptr<RDKit::ROMol>(RDKit::SmilesToMol("CCO"));
+  auto       generator  = nvMolKit::MorganFingerprintGenerator(3, 1024);
+  const auto gpuResults = generator.GetFingerprintsGpuBuffer<1024>({mol.get()});
+  EXPECT_EQ(gpuResults.size(), 1);
+}
+
 TEST(MorganFingerprintGpuTest, GpuBufferSameResult) {
   constexpr unsigned int radius    = 3;
   constexpr unsigned int fpSize    = 1024;

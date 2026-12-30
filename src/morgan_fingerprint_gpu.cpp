@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstdint>
 #include <mutex>
 #include <vector>
@@ -302,9 +303,9 @@ void populateResults(const std::vector<FlatBitVect<nBits>>&         resultsGpuVe
       const auto& tempResult    = resultsGpuVec[vecIndex];
       auto        resultBitVect = std::make_unique<ExplicitBitVect>(nBits);
 
-      for (int i = 0; i < nBits; i++) {
-        if (tempResult[i]) {
-          resultBitVect->setBit(i);
+      for (int word = 0; word < nBits / 32; ++word) {
+        for (auto bits = tempResult.cbegin()[word]; bits != 0; bits &= bits - 1) {
+          resultBitVect->setBit(32 * word + std::countr_zero(bits));
         }
       }
       results[vecIndex] = std::move(resultBitVect);

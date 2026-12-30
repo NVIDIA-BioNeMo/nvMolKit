@@ -19,6 +19,7 @@
 
 #include <boost/dynamic_bitset.hpp>
 #include <set>
+#include <stdexcept>
 
 #include "src/utils/device.h"
 
@@ -68,9 +69,15 @@ AsyncDeviceVector<FlatBitVect<nBits>> MorganFingerprintGenerator::GetFingerprint
   const std::vector<const RDKit::ROMol*>&  mols,
   cudaStream_t                             stream,
   std::optional<FingerprintComputeOptions> options) {
-  const FingerprintComputeOptions computeOptions = options.value_or(FingerprintComputeOptions());
+  FingerprintComputeOptions computeOptions = options.value_or(FingerprintComputeOptions());
+  if (!options.has_value()) {
+    computeOptions.backend = FingerprintComputeBackend::GPU;
+  }
+  if (computeOptions.backend != FingerprintComputeBackend::GPU) {
+    throw std::runtime_error("GPU results requested but GPU backend is not selected");
+  }
   initializeBackendIfNeeded(computeOptions.backend);
-  return gpuGenerator_->GetFingerprintsGpuBuffer<nBits>(mols, stream, options);
+  return gpuGenerator_->GetFingerprintsGpuBuffer<nBits>(mols, stream, computeOptions);
 }
 
 #define DEFINE_TEMPLATE(fpSize)                                                                                   \
