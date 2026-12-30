@@ -22,13 +22,16 @@ if(NVMOLKIT_BUILD_PYTHON_BINDINGS)
       "from rdkit import rdBase; print(getattr(rdBase, '_wrapperType', 'boost'))"
     RESULT_VARIABLE _nvmolkit_rdkit_wrapper_result
     OUTPUT_VARIABLE _nvmolkit_rdkit_wrapper
-    ERROR_VARIABLE _nvmolkit_rdkit_wrapper_error
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
+    ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
   if(NOT _nvmolkit_rdkit_wrapper_result EQUAL 0)
+    # Isolated builds, including the wheel pipeline, link against an RDKit that
+    # the build interpreter cannot import.
     message(
-      FATAL_ERROR
-        "Could not determine the installed RDKit Python binding backend: "
-        "${_nvmolkit_rdkit_wrapper_error}")
+      WARNING
+        "RDKit is not importable from ${Python_EXECUTABLE}, so its Python "
+        "binding backend was not checked. Assuming it is "
+        "${NVMOLKIT_PYTHON_BINDING_BACKEND}.")
+    set(_nvmolkit_rdkit_wrapper "${NVMOLKIT_PYTHON_BINDING_BACKEND}")
   endif()
 
   string(TOUPPER "${_nvmolkit_rdkit_wrapper}" _nvmolkit_rdkit_wrapper_backend)

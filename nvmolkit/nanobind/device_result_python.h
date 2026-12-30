@@ -44,7 +44,8 @@ inline nb::object buildOwningDevice3DResult(AsyncDeviceVector<double>&  values,
     energiesObj = wrapAsync(makePyArray(*energies), gpuId, asyncClass);
   }
   if (converged != nullptr) {
-    convergedObj = wrapAsync(makePyArray(*converged), gpuId, asyncClass);
+    // Convergence flags are int8 in C++ and bool in Python.
+    convergedObj = wrapAsync(makePyArray(*converged, "b1", nb::make_tuple(converged->size())), gpuId, asyncClass);
   }
   return resultClass(wrapAsync(std::move(valuesArray), gpuId, asyncClass),
                      wrapAsync(std::move(atomStartsArr), gpuId, asyncClass),

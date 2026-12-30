@@ -27,6 +27,7 @@
 namespace {
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 using nvMolKit::nanobind_bindings::getSpanFromDictElems;
 using nvMolKit::nanobind_bindings::makePyArray;
@@ -73,7 +74,7 @@ nb::tuple wrapClusteringResult(const nvMolKit::ClusteringResult& result, const b
   const auto sizesShape = nb::make_tuple(clusterSizes.size());
   return nb::make_tuple(owned(makePyArray(clusterIds)),
                         owned(makePyArray(centroids)),
-                        owned(makePyArray(clusterSizes, "i8", sizesShape)));
+                        owned(makePyArray(clusterSizes, sizesShape)));
 }
 
 nb::tuple wrapPickerResult(nvMolKit::PickerResult& result) {
@@ -131,7 +132,7 @@ std::vector<const RDKit::ROMol*> moleculePointers(const nb::tuple& molecules) {
   std::vector<const RDKit::ROMol*> result;
   result.reserve(nb::len(molecules));
   for (const nb::handle molecule : molecules) {
-    result.push_back(molecule.is_none() ? nullptr : nb::cast<const RDKit::ROMol*>(molecule));
+    result.push_back(molecule.is_none() ? nullptr : castArgument<const RDKit::ROMol*>(molecule));
   }
   return result;
 }
@@ -141,7 +142,7 @@ std::vector<int> extractIndices(const nb::object& values) {
   std::vector<int>  result;
   result.reserve(count);
   for (std::size_t index = 0; index < count; ++index) {
-    result.push_back(nb::cast<int>(values[nb::int_(index)]));
+    result.push_back(castArgument<int>(values[nb::int_(index)]));
   }
   return result;
 }
@@ -643,7 +644,7 @@ NB_MODULE(_clustering, module) {
         nvMolKit::kmeansFitGpu(input.fingerprints, input.numItems, input.numWords, std::move(initial), options, stream);
       return nb::make_tuple(owned(makePyArray(result.labels)),
                             owned(makePyArray(result.centers, nb::make_tuple(numClusters, input.numWords * 32))),
-                            owned(makePyArray(result.clusterSizes, "i8", nb::make_tuple(numClusters))),
+                            owned(makePyArray(result.clusterSizes, nb::make_tuple(numClusters))),
                             result.inertia,
                             result.numIterations,
                             result.reseeded);

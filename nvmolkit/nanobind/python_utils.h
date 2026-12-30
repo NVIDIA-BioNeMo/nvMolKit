@@ -28,6 +28,16 @@ inline void requireRdkitTypes() {
   }
 }
 
+//! nb::cast for caller-supplied values. A bare nb::cast failure reaches Python as RuntimeError("std::bad_cast").
+template <typename T> T castArgument(const nb::handle value) {
+  try {
+    return nb::cast<T>(value);
+  } catch (const nb::cast_error&) {
+    const std::string message = std::string("Unsupported argument type: ") + nb::type_name(value.type()).c_str();
+    throw nb::type_error(message.c_str());
+  }
+}
+
 //! Copies a Python sequence into a tuple. The tuple keeps every element alive while the GIL is released, even if
 //! another Python thread modifies the caller's list meanwhile.
 inline nb::tuple holdSequence(const nb::handle sequence) {

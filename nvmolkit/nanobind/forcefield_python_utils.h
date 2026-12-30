@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "nvmolkit/nanobind/python_utils.h"
 #include "src/forcefields/mmff_properties.h"
 
 namespace nb = nanobind;
@@ -23,7 +24,7 @@ inline std::vector<RDKit::ROMol*> extractMolecules(const nb::handle molecules) {
   std::vector<RDKit::ROMol*> result;
   result.reserve(moleculeCount);
   for (size_t moleculeIndex = 0; moleculeIndex < moleculeCount; ++moleculeIndex) {
-    auto* molecule = nb::cast<RDKit::ROMol*>(molecules[moleculeIndex]);
+    auto* molecule = nanobind_bindings::castArgument<RDKit::ROMol*>(molecules[moleculeIndex]);
     if (molecule == nullptr) {
       throw std::invalid_argument("Invalid molecule at index " + std::to_string(moleculeIndex));
     }
@@ -41,7 +42,7 @@ inline std::vector<double> extractDoubleList(const nb::list& values, const int e
   std::vector<double> result;
   result.reserve(actualSize);
   for (size_t valueIndex = 0; valueIndex < actualSize; ++valueIndex) {
-    result.push_back(nb::cast<double>(values[valueIndex]));
+    result.push_back(nanobind_bindings::castArgument<double>(values[valueIndex]));
   }
   return result;
 }
@@ -55,7 +56,7 @@ inline std::vector<bool> extractBoolList(const nb::list& values, const int expec
   std::vector<bool> result;
   result.reserve(actualSize);
   for (size_t valueIndex = 0; valueIndex < actualSize; ++valueIndex) {
-    result.push_back(nb::cast<bool>(values[valueIndex]));
+    result.push_back(nanobind_bindings::castArgument<bool>(values[valueIndex]));
   }
   return result;
 }
@@ -69,7 +70,7 @@ inline MMFFProperties extractMMFFProperties(const nb::handle& value,
     properties.ignoreInterfragInteractions = ignoreInterfragInteractions;
     return properties;
   }
-  return nb::cast<MMFFProperties>(value);
+  return nanobind_bindings::castArgument<MMFFProperties>(value);
 }
 
 inline std::vector<MMFFProperties> extractMMFFPropertiesList(const nb::list& properties, const int moleculeCount) {

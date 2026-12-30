@@ -22,6 +22,7 @@
 namespace {
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 using nvMolKit::nanobind_bindings::makePyArray;
 
@@ -118,14 +119,14 @@ nb::tuple calc3DProperties(const nb::list&                mols,
 
   std::vector<nvMolKit::Property3D> properties;
   for (const nb::handle name : propertyNames) {
-    properties.push_back(nvMolKit::property3DFromName(nb::cast<std::string>(name)));
+    properties.push_back(nvMolKit::property3DFromName(castArgument<std::string>(name)));
   }
 
   // Keeps every molecule alive while the GIL is released, even if the caller's list changes.
   const nb::tuple                  heldMols = nvMolKit::nanobind_bindings::holdSequence(mols);
   std::vector<const RDKit::ROMol*> molPtrs(nb::len(heldMols));
   for (size_t i = 0; i < molPtrs.size(); ++i) {
-    molPtrs[i] = nb::cast<const RDKit::ROMol*>(heldMols[i]);
+    molPtrs[i] = castArgument<const RDKit::ROMol*>(heldMols[i]);
   }
 
   std::optional<nvMolKit::DeviceCoordView> view;

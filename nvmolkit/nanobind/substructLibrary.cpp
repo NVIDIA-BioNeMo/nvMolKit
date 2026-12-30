@@ -14,6 +14,7 @@
 namespace {
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 
 std::vector<unsigned int> addMolecules(nvMolKit::SubstructLibrary& library, const nb::iterable& molecules) {
@@ -21,7 +22,7 @@ std::vector<unsigned int> addMolecules(nvMolKit::SubstructLibrary& library, cons
   std::vector<const RDKit::ROMol*> moleculePointers;
   for (const nb::handle moleculeHandle : molecules) {
     moleculeOwners.emplace_back(nb::borrow<nb::object>(moleculeHandle));
-    moleculePointers.push_back(nb::cast<const RDKit::ROMol*>(moleculeHandle));
+    moleculePointers.push_back(castArgument<const RDKit::ROMol*>(moleculeHandle));
   }
 
   std::vector<unsigned int> moleculeIds;

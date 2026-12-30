@@ -27,6 +27,7 @@
 #include "src/precision/precision_mode.h"
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 
 namespace {
@@ -165,49 +166,52 @@ ForcefieldConstraints::DistanceConstraintSpec parseDistanceConstraint(const nb::
   if (nb::len(value) != 7) {
     throw std::invalid_argument("Distance constraint tuples must have 7 elements");
   }
-  return {nb::cast<int>(value[0]),
-          nb::cast<int>(value[1]),
-          nb::cast<bool>(value[2]),
-          nb::cast<double>(value[3]),
-          nb::cast<double>(value[4]),
-          nb::cast<double>(value[5]),
-          nb::cast<int>(value[6])};
+  return {castArgument<int>(value[0]),
+          castArgument<int>(value[1]),
+          castArgument<bool>(value[2]),
+          castArgument<double>(value[3]),
+          castArgument<double>(value[4]),
+          castArgument<double>(value[5]),
+          castArgument<int>(value[6])};
 }
 
 ForcefieldConstraints::PositionConstraintSpec parsePositionConstraint(const nb::tuple& value) {
   if (nb::len(value) != 4) {
     throw std::invalid_argument("Position constraint tuples must have 4 elements");
   }
-  return {nb::cast<int>(value[0]), nb::cast<double>(value[1]), nb::cast<double>(value[2]), nb::cast<int>(value[3])};
+  return {castArgument<int>(value[0]),
+          castArgument<double>(value[1]),
+          castArgument<double>(value[2]),
+          castArgument<int>(value[3])};
 }
 
 ForcefieldConstraints::AngleConstraintSpec parseAngleConstraint(const nb::tuple& value) {
   if (nb::len(value) != 8) {
     throw std::invalid_argument("Angle constraint tuples must have 8 elements");
   }
-  return {nb::cast<int>(value[0]),
-          nb::cast<int>(value[1]),
-          nb::cast<int>(value[2]),
-          nb::cast<bool>(value[3]),
-          nb::cast<double>(value[4]),
-          nb::cast<double>(value[5]),
-          nb::cast<double>(value[6]),
-          nb::cast<int>(value[7])};
+  return {castArgument<int>(value[0]),
+          castArgument<int>(value[1]),
+          castArgument<int>(value[2]),
+          castArgument<bool>(value[3]),
+          castArgument<double>(value[4]),
+          castArgument<double>(value[5]),
+          castArgument<double>(value[6]),
+          castArgument<int>(value[7])};
 }
 
 ForcefieldConstraints::TorsionConstraintSpec parseTorsionConstraint(const nb::tuple& value) {
   if (nb::len(value) != 9) {
     throw std::invalid_argument("Torsion constraint tuples must have 9 elements");
   }
-  return {nb::cast<int>(value[0]),
-          nb::cast<int>(value[1]),
-          nb::cast<int>(value[2]),
-          nb::cast<int>(value[3]),
-          nb::cast<bool>(value[4]),
-          nb::cast<double>(value[5]),
-          nb::cast<double>(value[6]),
-          nb::cast<double>(value[7]),
-          nb::cast<int>(value[8])};
+  return {castArgument<int>(value[0]),
+          castArgument<int>(value[1]),
+          castArgument<int>(value[2]),
+          castArgument<int>(value[3]),
+          castArgument<bool>(value[4]),
+          castArgument<double>(value[5]),
+          castArgument<double>(value[6]),
+          castArgument<double>(value[7]),
+          castArgument<int>(value[8])};
 }
 
 std::vector<std::vector<std::vector<double>>> extractReferencePositions(const nb::list&     snapshots,

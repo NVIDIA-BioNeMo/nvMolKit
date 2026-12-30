@@ -57,7 +57,9 @@ inline boost::python::object buildOwningDevice3DResult(AsyncDeviceVector<double>
     energiesObj = wrapAsync(makePyArray(*energies), gpuId, async_cls);
   }
   if (converged != nullptr) {
-    convergedObj = wrapAsync(makePyArray(*converged), gpuId, async_cls);
+    // Convergence flags are int8 in C++ and bool in Python.
+    convergedObj =
+      wrapAsync(makePyArray(*converged, "b1", boost::python::make_tuple(converged->size())), gpuId, async_cls);
   }
   return d3d_cls(wrapAsync(valuesPy, gpuId, async_cls),
                  wrapAsync(atomStartsPy, gpuId, async_cls),

@@ -17,6 +17,7 @@
 namespace {
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 
 nb::object getConformerRMSMatrixBatch(const nb::list& molecules,
@@ -37,7 +38,7 @@ nb::object getConformerRMSMatrixBatch(const nb::list& molecules,
   std::vector<const RDKit::ROMol*> moleculeVector;
   moleculeVector.reserve(heldMolecules.size());
   for (std::size_t index = 0; index < heldMolecules.size(); ++index) {
-    const RDKit::ROMol* molecule = nb::cast<const RDKit::ROMol*>(heldMolecules[index]);
+    const RDKit::ROMol* molecule = castArgument<const RDKit::ROMol*>(heldMolecules[index]);
     if (molecule == nullptr) {
       throw std::invalid_argument("Invalid molecule at index " + std::to_string(index));
     }

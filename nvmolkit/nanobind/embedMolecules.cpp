@@ -15,6 +15,7 @@
 #include "src/precision/precision_mode.h"
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 
 namespace {
@@ -51,7 +52,7 @@ NB_MODULE(_embedMolecules, module) {
       [](nvMolKit::BatchHardwareOptions& options, const nb::iterable& gpuIds) {
         std::vector<int> converted;
         for (const nb::handle gpuId : gpuIds) {
-          converted.push_back(nb::cast<int>(gpuId));
+          converted.push_back(castArgument<int>(gpuId));
         }
         options.gpuIds.swap(converted);
       });

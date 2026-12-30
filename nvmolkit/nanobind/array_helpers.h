@@ -57,17 +57,17 @@ template <typename T> std::string getNumpyType() {
   } else if constexpr (std::is_same_v<T, std::uint32_t>) {
     return "u4";
   } else if constexpr (std::is_same_v<T, std::int64_t>) {
-    return "l8";
+    return "i8";
   } else if constexpr (std::is_same_v<T, std::uint64_t>) {
-    return "L8";
+    return "u8";
   } else if constexpr (std::is_same_v<T, std::int16_t>) {
-    return "h2";
+    return "i2";
   } else if constexpr (std::is_same_v<T, std::uint16_t>) {
-    return "H2";
+    return "u2";
   } else if constexpr (std::is_same_v<T, std::int8_t>) {
-    return "b1";
+    return "i1";
   } else if constexpr (std::is_same_v<T, std::uint8_t>) {
-    return "B1";
+    return "u1";
   } else {
     throw std::runtime_error("Unsupported type for numpy array:" + std::string(typeid(T).name()));
   }

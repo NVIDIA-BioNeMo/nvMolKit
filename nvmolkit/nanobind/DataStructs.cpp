@@ -50,8 +50,11 @@ nb::ndarray<nb::numpy, double, nb::ndim<2>> crossSimilarityCPUFromRawBuffers(con
   const auto ptrTwo  = nb::cast<std::size_t>(dataTwo[0]);
   const auto spanOne = getSpanFromDictElems<std::uint32_t>(reinterpret_cast<void*>(ptrOne), shapeOne);
   const auto spanTwo = getSpanFromDictElems<std::uint32_t>(reinterpret_cast<void*>(ptrTwo), shapeTwo);
-  auto       values =
-    std::make_unique<std::vector<double>>(compute(spanOne, spanTwo, static_cast<int>(numWords * 32), stream));
+  // The Python caller owns the input buffers for the duration of the call.
+  auto       values  = [&] {
+    const nb::gil_scoped_release release;
+    return std::make_unique<std::vector<double>>(compute(spanOne, spanTwo, static_cast<int>(numWords * 32), stream));
+  }();
   double* const data = values->data();
   nb::capsule   owner(values.get(), [](void* pointer) noexcept { delete static_cast<std::vector<double>*>(pointer); });
   values.release();
@@ -185,8 +188,7 @@ class PyFingerprintSearchIndex {
 
   static nb::tuple toTuple(nvMolKit::FingerprintSearchResult& result, const int numRows, const int k) {
     auto scores  = nvMolKit::nanobind_bindings::makePyArray(result.scores, nb::make_tuple(numRows, k));
-    // getNumpyType spells int64 as "l8", which torch does not parse.
-    auto indices = nvMolKit::nanobind_bindings::makePyArray(result.indices, "i8", nb::make_tuple(numRows, k));
+    auto indices = nvMolKit::nanobind_bindings::makePyArray(result.indices, nb::make_tuple(numRows, k));
     return nb::make_tuple(nb::cast(std::move(scores)), nb::cast(std::move(indices)));
   }
 

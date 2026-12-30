@@ -242,8 +242,7 @@ class PyFingerprintSearchIndex {
 
   static boost::python::tuple toTuple(nvMolKit::FingerprintSearchResult& result, const int numRows, const int k) {
     auto scores  = nvMolKit::makePyArray(result.scores, boost::python::make_tuple(numRows, k));
-    // getNumpyType spells int64 as "l8", which torch does not parse.
-    auto indices = nvMolKit::makePyArray(result.indices, "i8", boost::python::make_tuple(numRows, k));
+    auto indices = nvMolKit::makePyArray(result.indices, boost::python::make_tuple(numRows, k));
     return boost::python::make_tuple(toOwnedPyArray(scores), toOwnedPyArray(indices));
   }
 

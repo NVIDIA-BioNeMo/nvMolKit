@@ -47,6 +47,7 @@ void hasSubstructMatch(const std::vector<const RDKit::ROMol*>& targets,
 namespace {
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 
 struct SubstructMatchesCSR {
@@ -61,7 +62,7 @@ std::vector<const RDKit::ROMol*> moleculesFromTuple(const nb::tuple& molecules, 
   std::vector<const RDKit::ROMol*> converted;
   converted.reserve(molecules.size());
   for (std::size_t index = 0; index < molecules.size(); ++index) {
-    const RDKit::ROMol* molecule = nb::cast<const RDKit::ROMol*>(molecules[index]);
+    const RDKit::ROMol* molecule = castArgument<const RDKit::ROMol*>(molecules[index]);
     if (molecule == nullptr) {
       throw std::invalid_argument("Invalid " + std::string(kind) + " molecule at index " + std::to_string(index));
     }
@@ -73,7 +74,7 @@ std::vector<const RDKit::ROMol*> moleculesFromTuple(const nb::tuple& molecules, 
 std::vector<int> integersFromIterable(const nb::iterable& iterable) {
   std::vector<int> converted;
   for (const nb::handle item : iterable) {
-    converted.push_back(nb::cast<int>(item));
+    converted.push_back(castArgument<int>(item));
   }
   return converted;
 }

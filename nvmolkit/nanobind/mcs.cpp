@@ -21,6 +21,7 @@
 namespace {
 
 namespace nb = nanobind;
+using nvMolKit::nanobind_bindings::castArgument;
 using namespace nb::literals;
 
 struct MCSResultBuffers {
@@ -67,7 +68,7 @@ std::vector<const RDKit::ROMol*> moleculesFromTuple(const nb::tuple& molecules) 
   std::vector<const RDKit::ROMol*> converted;
   converted.reserve(molecules.size());
   for (std::size_t index = 0; index < molecules.size(); ++index) {
-    const RDKit::ROMol* molecule = nb::cast<const RDKit::ROMol*>(molecules[index]);
+    const RDKit::ROMol* molecule = castArgument<const RDKit::ROMol*>(molecules[index]);
     if (molecule == nullptr) {
       throw std::invalid_argument("Invalid molecule at index " + std::to_string(index));
     }
@@ -105,7 +106,7 @@ template <typename T> T optionValue(const nb::dict& options, const char* key, co
   if (PyMapping_HasKeyString(options.ptr(), key) == 0) {
     return defaultValue;
   }
-  return nb::cast<T>(options[key]);
+  return castArgument<T>(options[key]);
 }
 
 unsigned int unsignedOptionValue(const nb::dict& options, const char* key, unsigned int defaultValue) {
@@ -129,7 +130,7 @@ std::vector<int> integerVectorOption(const nb::dict& options, const char* key) {
   }
   std::vector<int> converted;
   for (const nb::handle item : nb::cast<nb::iterable>(options[key])) {
-    converted.push_back(nb::cast<int>(item));
+    converted.push_back(castArgument<int>(item));
   }
   return converted;
 }
