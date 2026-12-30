@@ -995,14 +995,16 @@ void collectAndOnlyFlags(const RDKit::Atom::QUERYATOM_QUERY* query, AtomQuery& f
       packed.setTotalValence(val);
     }
   } else if (desc == "AtomExplicitValence") {
-    if (!checkConflict(AtomQueryExplicitValence, packed.explicitValence(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Explicit valence", 255);
+    if (!checkConflict(AtomQueryExplicitValence, packed.explicitValence(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryExplicitValence;
-      packed.setExplicitValence(eqQuery->getVal());
+      packed.setExplicitValence(val);
     }
   } else if (desc == "AtomImplicitValence") {
-    if (!checkConflict(AtomQueryImplicitValence, packed.implicitValence(), static_cast<uint8_t>(eqQuery->getVal()))) {
+    const int val = storableValue("Implicit valence", 255);
+    if (!checkConflict(AtomQueryImplicitValence, packed.implicitValence(), static_cast<uint8_t>(val))) {
       flags |= AtomQueryImplicitValence;
-      packed.setImplicitValence(eqQuery->getVal());
+      packed.setImplicitValence(val);
     }
   } else if (desc == "AtomRingBondCount") {
     int val = eqQuery->getVal();
