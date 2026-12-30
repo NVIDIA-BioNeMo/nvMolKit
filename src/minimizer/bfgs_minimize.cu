@@ -20,6 +20,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 
 #include "src/forcefields/batched_forcefield.h"
 #include "src/forcefields/dist_geom.h"
@@ -485,6 +486,26 @@ void BfgsBatchMinimizerT<real>::initialize(const std::vector<int>& atomStartsHos
                                            double*                 energyOuts,
                                            BfgsBackend             effectiveBackend,
                                            const uint8_t*          activeThisStage) {
+  const int numSystems = atomStartsHost.size() - 1;
+
+  // Checked before any member changes, so a rejected batch leaves the minimizer as it was.
+  std::vector<int> hessianStartsHost;
+  hessianStartsHost.reserve(numSystems + 1);
+  hessianStartsHost.push_back(0);
+  int64_t numHessianTerms = 0;
+  for (int i = 0; i < numSystems; ++i) {
+    const int     numAtoms        = atomStartsHost[i + 1] - atomStartsHost[i];
+    // Note - hessian starts is total term based, not atom based.
+    const int64_t numTermsPerSide = static_cast<int64_t>(dataDim_) * numAtoms;
+    numHessianTerms += numTermsPerSide * numTermsPerSide;
+    if (numHessianTerms > std::numeric_limits<int>::max()) {
+      throw std::invalid_argument("BFGS batch is too large: its inverse Hessians exceed " +
+                                  std::to_string(std::numeric_limits<int>::max()) +
+                                  " elements. Use a smaller batch size.");
+    }
+    hessianStartsHost.push_back(static_cast<int>(numHessianTerms));
+  }
+
   atomStartsDevice = atomStarts;
   if constexpr (std::is_same_v<real, double>) {
     positionsDevice  = positions;
@@ -492,7 +513,6 @@ void BfgsBatchMinimizerT<real>::initialize(const std::vector<int>& atomStartsHos
     energyOutsDevice = energyOuts;
   }
 
-  const int numSystems = atomStartsHost.size() - 1;
   activeHost_.resize(numSystems);
   convergenceHost_.resize(numSystems);
 
@@ -559,22 +579,7 @@ void BfgsBatchMinimizerT<real>::initialize(const std::vector<int>& atomStartsHos
     }
   }
 
-  hessianStartsHost_.clear();
-  hessianStartsHost_.reserve(numSystems + 1);
-  hessianStartsHost_.push_back(0);
-  int64_t numHessianTerms = 0;
-  for (int i = 0; i < numSystems; ++i) {
-    const int     numAtoms        = atomStartsHost[i + 1] - atomStartsHost[i];
-    // Note - hessian starts is total term based, not atom based.
-    const int64_t numTermsPerSide = static_cast<int64_t>(dataDim_) * numAtoms;
-    numHessianTerms += numTermsPerSide * numTermsPerSide;
-    if (numHessianTerms > std::numeric_limits<int>::max()) {
-      throw std::invalid_argument("BFGS batch is too large: its inverse Hessians exceed " +
-                                  std::to_string(std::numeric_limits<int>::max()) +
-                                  " elements. Use a smaller batch size.");
-    }
-    hessianStartsHost_.push_back(static_cast<int>(numHessianTerms));
-  }
+  hessianStartsHost_ = std::move(hessianStartsHost);
   hessianStarts_.resize(numSystems + 1);
   hessianStarts_.setFromVector(hessianStartsHost_);
   inverseHessian_.resize(hessianStartsHost_.back());
