@@ -20,6 +20,13 @@
 
 namespace nvMolKit {
 
+//! Largest supported conformer count per molecule. The RMSD kernels form the pair index i * (i - 1) / 2 in int
+//! arithmetic, which overflows above it.
+constexpr int kMaxRmsdConformersPerMolecule = 46341;
+
+//! @throws std::overflow_error if numConformers exceeds kMaxRmsdConformersPerMolecule.
+void throwIfTooManyRmsdConformers(int numConformers);
+
 /**
  * @brief Align every conformer to conformer 0 on the GPU.
  *
