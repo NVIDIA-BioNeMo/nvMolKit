@@ -495,14 +495,19 @@ class Device3DResult:
         The outer list has length :attr:`n_mols` and is indexed by input molecule index.
         Molecules that produced zero conformers have an empty inner list. The inner list
         contains one ``(n_atoms, 3)`` torch view per conformer. Views share storage with
-        :attr:`values` (no copy). Reading the index tensors via ``.tolist()`` implicitly
+        :attr:`values` (no copy). As in :meth:`dense`, conformers whose molecule index is
+        outside ``[0, n_mols)`` or whose conformer index is negative are left out.
+        Reading the index tensors via ``.tolist()`` implicitly
         synchronizes; reading values still requires the caller to synchronize.
         """
         values = self.values.torch()
         atom_starts = self.atom_starts.torch().tolist()
         mol_indices = self.mol_indices.torch().tolist()
+        conf_indices = self.conf_indices.torch().tolist()
         result: list[list[torch.Tensor]] = [[] for _ in range(self.n_mols)]
-        for conf_idx, mol_idx in enumerate(mol_indices):
+        for conf_idx, (mol_idx, conf_label) in enumerate(zip(mol_indices, conf_indices, strict=True)):
+            if not 0 <= mol_idx < self.n_mols or conf_label < 0:
+                continue
             start = atom_starts[conf_idx]
             stop = atom_starts[conf_idx + 1]
             result[mol_idx].append(values[start:stop])

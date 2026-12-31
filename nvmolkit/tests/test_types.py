@@ -174,6 +174,20 @@ def test_device_3d_result_per_molecule_handles_empty_molecules():
     assert nested[3] == []
 
 
+def test_device_3d_result_per_molecule_skips_invalid_labels():
+    """per_molecule leaves out the same conformers as dense: molecule index out of range or negative conformer index."""
+    result = _make_device_3d_result(
+        atom_counts_per_conformer=[2, 3, 4, 5],
+        mol_indices=[-1, 2, 0, 1],
+        n_mols=2,
+        conf_indices=[0, 0, -1, 0],
+    )
+    nested = result.per_molecule()
+    assert [len(confs) for confs in nested] == [0, 1]
+    assert nested[1][0].shape == (5, 3)
+    assert result.dense().conf_mask.sum(dim=1).tolist() == [0, 1]
+
+
 def test_device_3d_result_per_molecule_views_share_storage():
     """per_molecule returns views, not copies; mutating the view mutates values."""
     result = _make_device_3d_result(
