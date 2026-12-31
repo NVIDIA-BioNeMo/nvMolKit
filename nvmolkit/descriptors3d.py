@@ -293,8 +293,8 @@ class Device3DPropertyResult(Mapping[str, AsyncGpuResult]):
         n_rows = self._properties[per_atom[0]].torch().shape[0] if per_atom else None
         index = _atom_row_index(self.atom_starts, self.mol_indices, self.conf_indices, self.n_mols, n_rows)
         gather = _atom_row_gather(index) if per_atom else None
-        mol_indices = self.mol_indices.torch().to(torch.int64)
-        conf_indices = self.conf_indices.torch().to(torch.int64)
+        mol_indices = index.molecules[index.labelled]
+        conf_indices = index.conformers[index.labelled]
         values = {}
         for name, result in self._properties.items():
             source = result.torch()
@@ -304,7 +304,7 @@ class Device3DPropertyResult(Mapping[str, AsyncGpuResult]):
             dense_values = torch.full(
                 (*index.conf_mask.shape, *source.shape[1:]), pad_value, dtype=source.dtype, device=source.device
             )
-            dense_values[mol_indices, conf_indices] = source
+            dense_values[mol_indices, conf_indices] = source[index.labelled]
             values[name] = dense_values
         return Dense3DPropertyResult(values=values, conf_mask=index.conf_mask, atom_mask=index.atom_mask)
 
