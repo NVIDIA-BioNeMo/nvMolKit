@@ -14,8 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Replace the packaged RDKit in the conda base environment with a source build
-# whose Python bindings use nanobind. Run after every other conda install.
+# Build RDKit with nanobind Python bindings and install it into the conda base
+# environment, which setup_dependencies.sh leaves without a packaged RDKit.
 #
 # Usage: install_rdkit_nanobind.sh <rdkit_version> <stage_dir>
 #   stage_dir holds the built files, so a cached copy skips the build.
@@ -66,8 +66,6 @@ if [ ! -f "${STAGE_DIR}/complete" ]; then
     rm -rf "${SOURCE_DIR}"
 fi
 
-# Leaves the packaged RDKit's dependencies, such as Boost, in place.
-conda remove -y --force rdkit librdkit librdkit-dev
 cp -a "${STAGE_DIR}/root/." /
 
 cd /tmp

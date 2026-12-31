@@ -48,8 +48,8 @@ jobs:
             rdkit: "2025.9.6"
             cuda: "12.6"
             bindings: BOOST
-          # Packaged RDKit builds use Boost.Python, so this entry replaces the
-          # packaged RDKit with a source build that uses nanobind.
+          # Packaged RDKit builds use Boost.Python, so this entry builds RDKit
+          # from source with nanobind.
           - python: "3.12"
             rdkit: "2026.9.3"
             cuda: "12.6"
@@ -85,7 +85,7 @@ jobs:
 
       - name: Install conda and native dependencies
         shell: bash
-        run: bash admin/ci/setup_dependencies.sh "${{ matrix.python }}" "${{ matrix.rdkit }}"
+        run: bash admin/ci/setup_dependencies.sh "${{ matrix.python }}" "${{ matrix.rdkit }}" "${{ matrix.bindings }}"
 
       - name: Restore nanobind RDKit build
         if: matrix.bindings == 'NANOBIND'
@@ -114,7 +114,6 @@ jobs:
             psutil \
             optuna
 
-      # Last, so that no later conda transaction restores the packaged RDKit.
       - name: Install nanobind RDKit
         if: matrix.bindings == 'NANOBIND'
         shell: bash
