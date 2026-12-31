@@ -456,8 +456,11 @@ __device__ void normalizeLines(const float* transport,
   const int  lane = static_cast<int>(warp.thread_rank());
   for (int line = static_cast<int>(warp.meta_group_rank()); line < squareSize; line += kWarps) {
     const auto at = [&](const int offset) {
-      return (Rows ? transport[line * kSharedStride + offset] : transport[offset * kSharedStride + line]) -
-             otherNormalizers[offset];
+      if constexpr (Rows) {
+        return transport[line * kSharedStride + offset] - otherNormalizers[offset];
+      } else {
+        return transport[offset * kSharedStride + line] - otherNormalizers[offset];
+      }
     };
     float maximum = -cuda::std::numeric_limits<float>::infinity();
     for (int offset = lane; offset < squareSize; offset += kWarpSize) {
