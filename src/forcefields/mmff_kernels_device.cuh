@@ -552,7 +552,7 @@ static __device__ __forceinline__ real torsionEnergy(const auto* pos,
   const real crossJKLKy = -dzKJ * dxLK + dxKJ * dzLK;
   const real crossJKLKz = -dxKJ * dyLK + dyKJ * dxLK;
 
-  // RDKit takes cos(phi) = 0 when either cross product is shorter than 1e-10.
+  // RDKit takes cos(phi) = 0 when either cross product is shorter than 1e-10 (isDoubleZero); this is that squared.
   constexpr real zeroNormSq   = real{1.0e-20};
   const real     cross1NormSq = crossIJKJx * crossIJKJx + crossIJKJy * crossIJKJy + crossIJKJz * crossIJKJz;
   const real     cross2NormSq = crossJKLKx * crossJKLKx + crossJKLKy * crossJKLKy + crossJKLKz * crossJKLKz;
@@ -639,9 +639,11 @@ static __device__ __forceinline__ void eleGrad(const auto* pos,
 
   real dE_dx, dE_dy, dE_dz;
   if (distance <= real{0.0}) {
-    dE_dx = real{0.02};
-    dE_dy = real{0.02};
-    dE_dz = real{0.02};
+    // The direction is undefined for coincident atoms. RDKit's EleContrib::getGrad uses this fixed push per axis.
+    constexpr real coincidentAtomGradient = real{0.02};
+    dE_dx                                 = coincidentAtomGradient;
+    dE_dy                                 = coincidentAtomGradient;
+    dE_dz                                 = coincidentAtomGradient;
   } else {
     dE_dx = dE_dr * (pos[3 * idx1 + 0] - pos[3 * idx2 + 0]) * invDistance;
     dE_dy = dE_dr * (pos[3 * idx1 + 1] - pos[3 * idx2 + 1]) * invDistance;
