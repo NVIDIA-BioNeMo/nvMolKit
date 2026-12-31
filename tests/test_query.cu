@@ -14,7 +14,10 @@
 // limitations under the License.
 
 #include <gmock/gmock.h>
+#include <GraphMol/QueryAtom.h>
+#include <GraphMol/QueryOps.h>
 #include <GraphMol/ROMol.h>
+#include <GraphMol/RWMol.h>
 #include <GraphMol/SmilesParse/SmartsWrite.h>
 #include <GraphMol/SmilesParse/SmilesParse.h>
 #include <gtest/gtest.h>
@@ -353,6 +356,27 @@ TEST(QueryCompositeTest, ExcessiveOrBranchesThrows) {
 
   MoleculesHost batch;
   EXPECT_THROW(nvMolKit::addQueryToBatch(mol.get(), batch), std::runtime_error);
+}
+
+TEST(QueryCompositeTest, OutOfRangeNumericQueryThrows) {
+  for (const char* smarts : {"[#256]", "[H256]", "[R16]", "[r256]", "[v256]", "[D64]", "[X256]"}) {
+    auto mol = makeQuery(smarts);
+    ASSERT_NE(mol, nullptr);
+
+    MoleculesHost batch;
+    EXPECT_THROW(nvMolKit::addQueryToBatch(mol.get(), batch), std::runtime_error) << smarts;
+  }
+
+  // Valence queries have no SMARTS primitive, so the query atoms are built directly.
+  for (auto* valenceQuery : {RDKit::makeAtomExplicitValenceQuery(256), RDKit::makeAtomImplicitValenceQuery(256)}) {
+    RDKit::QueryAtom atom;
+    atom.setQuery(valenceQuery);
+    RDKit::RWMol mol;
+    mol.addAtom(&atom);
+
+    MoleculesHost batch;
+    EXPECT_THROW(nvMolKit::addQueryToBatch(&mol, batch), std::runtime_error) << valenceQuery->getDescription();
+  }
 }
 
 TEST(QueryCompositeTest, OrBranchesOneOverLimitThrows) {
