@@ -84,6 +84,7 @@ target_link_libraries(
 
 add_library(triangle_smooth triangle_smooth.cu)
 target_link_libraries(triangle_smooth PRIVATE ${RDKit_LIBS} device_vector)
+nvmolkit_skip_rdkit_zmatrix_in_cuda(triangle_smooth)
 
 add_library(embedder_utils embedder_utils.cpp)
 target_link_libraries(embedder_utils PRIVATE ${RDKit_LIBS} device_vector
@@ -94,6 +95,7 @@ target_link_libraries(
   etkdg_impl
   PRIVATE embedder_utils rdkit_dist_geom_flattened OpenMP::OpenMP_CXX
   PUBLIC dist_geom ${RDKit_LIBS} device_vector)
+nvmolkit_skip_rdkit_zmatrix_in_cuda(etkdg_impl)
 
 add_library(
   etkdg_stages
@@ -114,6 +116,7 @@ target_link_libraries(
           rdkit_dist_geom_flattened
           nvmolkit_versions
           etkdg_impl)
+nvmolkit_skip_rdkit_zmatrix_in_cuda(etkdg_stages)
 
 add_library(etkdg etkdg.cpp conformer/device_conformer_pruning.cpp)
 target_link_libraries(

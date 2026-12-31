@@ -43,6 +43,7 @@ target_link_libraries(
   PUBLIC batched_forcefield
   PRIVATE device_vector ff_kernel_utils ${RDKit_LIBS} rdkit_bounds_matrix
           symmetricEigenSolver)
+nvmolkit_skip_rdkit_zmatrix_in_cuda(dist_geom)
 
 add_library(mmff_batched_forcefield mmff_batched_forcefield.cu)
 target_link_libraries(

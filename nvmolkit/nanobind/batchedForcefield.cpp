@@ -152,11 +152,11 @@ std::vector<std::vector<Spec>> extractConstraintLists(const nb::list&    outerLi
   }
   std::vector<std::vector<Spec>> result(expectedSize);
   for (int moleculeIndex = 0; moleculeIndex < expectedSize; ++moleculeIndex) {
-    const nb::list innerList = nb::cast<nb::list>(outerList[moleculeIndex]);
+    const nb::list innerList = castArgument<nb::list>(outerList[moleculeIndex]);
     auto&          specs     = result[moleculeIndex];
     specs.reserve(nb::len(innerList));
     for (size_t constraintIndex = 0; constraintIndex < nb::len(innerList); ++constraintIndex) {
-      specs.push_back(parser(nb::cast<nb::tuple>(innerList[constraintIndex])));
+      specs.push_back(parser(castArgument<nb::tuple>(innerList[constraintIndex])));
     }
   }
   return result;
@@ -219,7 +219,7 @@ std::vector<std::vector<std::vector<double>>> extractReferencePositions(const nb
   const int                                     conformerCount = static_cast<int>(molecule.getNumConformers());
   std::vector<std::vector<std::vector<double>>> result(nb::len(snapshots));
   for (size_t snapshotIndex = 0; snapshotIndex < result.size(); ++snapshotIndex) {
-    const nb::list conformers = nb::cast<nb::list>(snapshots[snapshotIndex]);
+    const nb::list conformers = castArgument<nb::list>(snapshots[snapshotIndex]);
     if (nb::len(conformers) != static_cast<size_t>(conformerCount)) {
       throw std::invalid_argument("Constraints were added when the molecule had " +
                                   std::to_string(nb::len(conformers)) + " conformers, but it now has " +
@@ -227,7 +227,7 @@ std::vector<std::vector<std::vector<double>>> extractReferencePositions(const nb
     }
     for (int conformerIndex = 0; conformerIndex < conformerCount; ++conformerIndex) {
       result[snapshotIndex].push_back(
-        nvMolKit::NanobindForcefield::extractDoubleList(nb::cast<nb::list>(conformers[conformerIndex]),
+        nvMolKit::NanobindForcefield::extractDoubleList(castArgument<nb::list>(conformers[conformerIndex]),
                                                         3 * static_cast<int>(molecule.getNumAtoms()),
                                                         "constraint reference positions"));
     }
@@ -267,7 +267,7 @@ std::vector<ForcefieldConstraints::PerMolConstraints> extractAllConstraints(
       positions[moleculeIndex],
       angles[moleculeIndex],
       torsions[moleculeIndex],
-      extractReferencePositions(nb::cast<nb::list>(referencePositions[moleculeIndex]), *molecules[moleculeIndex])};
+      extractReferencePositions(castArgument<nb::list>(referencePositions[moleculeIndex]), *molecules[moleculeIndex])};
   }
   return result;
 }
