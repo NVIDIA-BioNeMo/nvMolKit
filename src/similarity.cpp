@@ -42,6 +42,9 @@ AsyncDeviceVector<double> crossTanimotoSimilarityGpuResult(const cuda::std::span
   const size_t nElementsPerFp = fpSize / (kBitsPerByte * sizeof(std::uint32_t));
   const size_t nFps           = bits.size() / nElementsPerFp;
   auto         similarities_d = AsyncDeviceVector<double>(nFps * nFps, stream);
+  if (nFps == 0) {
+    return similarities_d;
+  }
   launchCrossTanimotoSimilarity(bits, bits, nElementsPerFp, toSpan(similarities_d), 0, stream);
   return similarities_d;
 }
@@ -54,6 +57,9 @@ AsyncDeviceVector<double> crossTanimotoSimilarityGpuResult(const cuda::std::span
   const size_t nFps1          = bitsOneBuffer.size() / nElementsPerFp;
   const size_t nFps2          = bitsTwoBuffer.size() / nElementsPerFp;
   auto         similarities_d = AsyncDeviceVector<double>(nFps1 * nFps2, stream);
+  if (nFps1 == 0 || nFps2 == 0) {
+    return similarities_d;
+  }
   launchCrossTanimotoSimilarity(bitsOneBuffer, bitsTwoBuffer, nElementsPerFp, toSpan(similarities_d), 0, stream);
   return similarities_d;
 }
@@ -112,7 +118,10 @@ std::vector<double> crossSimilarityImpl(const cuda::std::span<const std::uint32_
   const size_t nElementsPerFp = fpSize / (kBitsPerByte * sizeof(std::uint32_t));
   const size_t nFps1          = bitsOneBuffer.size() / nElementsPerFp;
   const size_t nFps2          = bitsTwoBuffer.size() / nElementsPerFp;
-  const size_t freeBytes      = options.maxDeviceMemoryBytes.value_or(getDeviceFreeMemory());
+  if (nFps1 == 0 || nFps2 == 0) {
+    return {};
+  }
+  const size_t freeBytes = options.maxDeviceMemoryBytes.value_or(getDeviceFreeMemory());
 
   ScopedCudaEvent inputsReady;
   cudaCheckError(cudaEventRecord(inputsReady.event(), inputStream));
@@ -276,6 +285,9 @@ AsyncDeviceVector<double> crossCosineSimilarityGpuResult(const cuda::std::span<c
   const size_t nElementsPerFp = fpSize / (kBitsPerByte * sizeof(std::uint32_t));
   const size_t nFps           = bits.size() / nElementsPerFp;
   auto         similarities_d = AsyncDeviceVector<double>(nFps * nFps, stream);
+  if (nFps == 0) {
+    return similarities_d;
+  }
   launchCrossCosineSimilarity(bits, bits, nElementsPerFp, toSpan(similarities_d), 0, stream);
   return similarities_d;
 }
@@ -288,6 +300,9 @@ AsyncDeviceVector<double> crossCosineSimilarityGpuResult(const cuda::std::span<c
   const size_t nFps1          = bitsOneBuffer.size() / nElementsPerFp;
   const size_t nFps2          = bitsTwoBuffer.size() / nElementsPerFp;
   auto         similarities_d = AsyncDeviceVector<double>(nFps1 * nFps2, stream);
+  if (nFps1 == 0 || nFps2 == 0) {
+    return similarities_d;
+  }
   launchCrossCosineSimilarity(bitsOneBuffer, bitsTwoBuffer, nElementsPerFp, toSpan(similarities_d), 0, stream);
   return similarities_d;
 }
