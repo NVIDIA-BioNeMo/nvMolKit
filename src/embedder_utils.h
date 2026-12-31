@@ -67,11 +67,18 @@ struct ConformerData {
 
 //! Embed arguments for the ETKDG algorithm.
 struct EmbedArgs {
+  // Defined in the .cpp: on RDKit >= 2026.09 etkdgDetails owns a type that is incomplete in CUDA sources.
+  // Use cloneEmbedArgs to copy.
+  EmbedArgs();
+  ~EmbedArgs();
+  EmbedArgs(EmbedArgs&&) noexcept;
+  EmbedArgs& operator=(EmbedArgs&&) noexcept;
+
   int                                                               dim  = 3;
   ::DistGeom::BoundsMatPtr                                          mmat = nullptr;
   ::DistGeom::VECT_CHIRALSET                                        chiralCenters;
   ::DistGeom::VECT_CHIRALSET                                        tetrahedralCarbons;
-  ForceFields::CrystalFF::CrystalFFDetails                          etkdgDetails{};
+  ForceFields::CrystalFF::CrystalFFDetails                          etkdgDetails;
   std::vector<std::tuple<unsigned int, unsigned int, unsigned int>> doubleBondEnds;
   std::vector<std::pair<std::vector<unsigned int>, int>>            stereoDoubleBonds;
   std::vector<double>                                               posVec;

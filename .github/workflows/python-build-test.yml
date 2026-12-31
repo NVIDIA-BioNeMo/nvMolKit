@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: py${{ matrix.python }} rdkit${{ matrix.rdkit }} cuda${{ matrix.cuda }}
+    name: py${{ matrix.python }} rdkit${{ matrix.rdkit }} cuda${{ matrix.cuda }}${{ matrix.bindings == 'NANOBIND' && ' nanobind' || '' }}
     runs-on: colossus
     container:
       image: nvcr.io/nvidia/cuda:12.6.3-devel-ubuntu22.04
@@ -47,6 +47,13 @@ jobs:
           - python: "3.12"
             rdkit: "2025.9.6"
             cuda: "12.6"
+            bindings: BOOST
+          # Packaged RDKit builds use Boost.Python, so this entry builds RDKit
+          # from source with nanobind.
+          - python: "3.12"
+            rdkit: "2026.9.3"
+            cuda: "12.6"
+            bindings: NANOBIND
 
     steps:
       - name: Verify GPU access and select CUDA architectures
@@ -78,7 +85,14 @@ jobs:
 
       - name: Install conda and native dependencies
         shell: bash
-        run: bash admin/ci/setup_dependencies.sh "${{ matrix.python }}" "${{ matrix.rdkit }}"
+        run: bash admin/ci/setup_dependencies.sh "${{ matrix.python }}" "${{ matrix.rdkit }}" "${{ matrix.bindings }}"
+
+      - name: Restore nanobind RDKit build
+        if: matrix.bindings == 'NANOBIND'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /var/tmp/rdkit-nanobind
+          key: rdkit-nanobind-${{ matrix.rdkit }}-py${{ matrix.python }}-${{ hashFiles('admin/ci/install_rdkit_nanobind.sh', 'admin/ci/setup_dependencies.sh') }}
 
       - name: Install Python runtime and test dependencies
         shell: bash
@@ -99,6 +113,11 @@ jobs:
             pandas \
             psutil \
             optuna
+
+      - name: Install nanobind RDKit
+        if: matrix.bindings == 'NANOBIND'
+        shell: bash
+        run: bash admin/ci/install_rdkit_nanobind.sh "${{ matrix.rdkit }}" /var/tmp/rdkit-nanobind
 
       - name: Verify PyTorch GPU support
         shell: bash
@@ -124,6 +143,7 @@ jobs:
         env:
           CUDA_HOME: /usr/local/cuda
           NVMOLKIT_CUDA_TARGET_MODE: default
+          NVMOLKIT_PYTHON_BINDING_BACKEND: ${{ matrix.bindings }}
         run: |
           set -xeuo pipefail
           . /usr/local/anaconda/etc/profile.d/conda.sh

@@ -69,10 +69,9 @@ boost::python::tuple wrapClusteringResult(const nvMolKit::ClusteringResult& resu
   // returns, so complete these small staging copies before releasing them.
   nvMolKit::checkReturnCode<true>(cudaStreamSynchronize(stream), __FILE__, __LINE__);
 
-  return boost::python::make_tuple(
-    toOwnedPyArray(nvMolKit::makePyArray(clusterIds)),
-    toOwnedPyArray(nvMolKit::makePyArray(centroids)),
-    toOwnedPyArray(nvMolKit::makePyArray(clusterSizes, "i8", boost::python::make_tuple(clusterSizes.size()))));
+  return boost::python::make_tuple(toOwnedPyArray(nvMolKit::makePyArray(clusterIds)),
+                                   toOwnedPyArray(nvMolKit::makePyArray(centroids)),
+                                   toOwnedPyArray(nvMolKit::makePyArray(clusterSizes)));
 }
 
 boost::python::tuple wrapPickerResult(nvMolKit::PickerResult& result) {
@@ -668,7 +667,7 @@ BOOST_PYTHON_MODULE(_clustering) {
         toOwnedPyArray(nvMolKit::makePyArray(result.labels)),
         toOwnedPyArray(
           nvMolKit::makePyArray(result.centers, boost::python::make_tuple(numClusters, input.numWords * 32))),
-        toOwnedPyArray(nvMolKit::makePyArray(result.clusterSizes, "i8", boost::python::make_tuple(numClusters))),
+        toOwnedPyArray(nvMolKit::makePyArray(result.clusterSizes, boost::python::make_tuple(numClusters))),
         result.inertia,
         result.numIterations,
         result.reseeded);

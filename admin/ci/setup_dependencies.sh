@@ -18,6 +18,8 @@ set -eo pipefail
 
 PYTHON_VERSION="${1:-3.12}"
 RDKIT_VERSION="${2:-2025.09.1}"
+# NANOBIND leaves RDKit out, for install_rdkit_nanobind.sh to build from source.
+BINDINGS="${3:-BOOST}"
 
 MINIFORGE_VERSION="26.7.2-0"
 MINIFORGE_PREFIX="/usr/local/anaconda"
@@ -42,19 +44,41 @@ ln -sf "${MINIFORGE_PREFIX}/etc/profile.d/conda.sh" /etc/profile.d/conda.sh
 . "${MINIFORGE_PREFIX}/etc/profile.d/conda.sh"
 conda activate base
 
+case "${BINDINGS}" in
+    BOOST)
+        RDKIT_PACKAGES=(
+            "rdkit=${RDKIT_VERSION}"
+            librdkit-dev
+            libboost-devel
+            libboost-headers
+            libboost-python-devel
+        )
+        ;;
+    NANOBIND)
+        # Boost is pinned because the cached RDKit build links against it.
+        RDKIT_PACKAGES=(
+            "libboost-devel=1.90.*"
+            "libboost-headers=1.90.*"
+            freetype
+            numpy
+            pillow
+        )
+        ;;
+    *)
+        echo "Unknown Python bindings: ${BINDINGS}" >&2
+        exit 1
+        ;;
+esac
+
 conda config --add channels conda-forge --add channels nvidia
 conda install -q -y \
     mamba \
     "python=${PYTHON_VERSION}" \
-    "rdkit=${RDKIT_VERSION}" \
+    "${RDKIT_PACKAGES[@]}" \
     "gcc=13.*" \
     "gxx=13.*" \
     "gcc_linux-${ARCH/x86_64/64}=13.*" \
     "gxx_linux-${ARCH/x86_64/64}=13.*" \
-    libboost-devel \
-    libboost-headers \
-    libboost-python-devel \
-    librdkit-dev \
     pytest \
     "cmake=3.30.*" \
     eigen

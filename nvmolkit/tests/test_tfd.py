@@ -470,6 +470,11 @@ class TestEdgeCases:
         with pytest.raises(ValueError):
             tfd.GetTFDMatrices(mols)
 
+    def test_non_molecule_in_batch_raises(self, simple_mol_with_conformers):
+        """Test that an object of another type in batch raises TypeError."""
+        with pytest.raises(TypeError):
+            tfd.GetTFDMatrices([simple_mol_with_conformers, "CCCC"])
+
     def test_no_conformers_in_batch_raises(self, simple_mol_with_conformers):
         """A molecule without conformers raises from the batch call as it does from the single-molecule call."""
         no_conformers = Chem.MolFromSmiles("CCCC")

@@ -128,3 +128,11 @@ else()
   set(Boost_INCLUDE_DIRS ${NVMOLKIT_BUILD_AGAINST_PIP_BOOSTINCLUDEDIR}) # cmake-lint: disable=C0103
   # cmake-format: on
 endif(NOT NVMOLKIT_BUILD_AGAINST_PIP_RDKIT)
+
+# Keep RDKit's ZMatrixBuilder.h out of the CUDA sources of a target. See
+# zmatrix_builder_cuda.h.
+function(nvmolkit_skip_rdkit_zmatrix_in_cuda target)
+  set(header "${PROJECT_SOURCE_DIR}/rdkit_extensions/zmatrix_builder_cuda.h")
+  target_compile_options(
+    ${target} PRIVATE "$<$<COMPILE_LANGUAGE:CUDA>:SHELL:-include ${header}>")
+endfunction()

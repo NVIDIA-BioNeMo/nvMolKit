@@ -71,8 +71,12 @@ constexpr double FOURTH_DIM_MINIMIZE_FOURTH_DIM_WEIGHT =
 namespace nvMolKit {
 namespace detail {
 
+EmbedArgs::EmbedArgs() : etkdgDetails{} {}
+EmbedArgs::~EmbedArgs()                               = default;
+EmbedArgs::EmbedArgs(EmbedArgs&&) noexcept            = default;
+EmbedArgs& EmbedArgs::operator=(EmbedArgs&&) noexcept = default;
+
 EmbedArgs cloneEmbedArgs(const EmbedArgs& source) {
-#if RDKIT_VERSION_MAJOR > 2026 || (RDKIT_VERSION_MAJOR == 2026 && RDKIT_VERSION_MINOR >= 9)
   EmbedArgs result;
   result.dim                  = source.dim;
   result.mmat                 = source.mmat;
@@ -84,6 +88,7 @@ EmbedArgs cloneEmbedArgs(const EmbedArgs& source) {
   result.stage                = source.stage;
   result.topologicalDistances = source.topologicalDistances;
 
+#if RDKIT_VERSION_MAJOR > 2026 || (RDKIT_VERSION_MAJOR == 2026 && RDKIT_VERSION_MINOR >= 9)
   const auto& original         = source.etkdgDetails;
   auto&       copied           = result.etkdgDetails;
   copied.torsionParamKind      = original.torsionParamKind;
@@ -104,10 +109,10 @@ EmbedArgs cloneEmbedArgs(const EmbedArgs& source) {
   if (original.internalCoords != nullptr) {
     copied.internalCoords = std::make_unique<RDKit::DGeomHelpers::InternalCoordinates>(*original.internalCoords);
   }
-  return result;
 #else
-  return source;
+  result.etkdgDetails = source.etkdgDetails;
 #endif
+  return result;
 }
 
 }  // namespace detail
