@@ -146,6 +146,13 @@ def test_aap_accepts_smallest_positive_normal_sinkhorn_temperature():
     assert _cluster_ids(molecules, sinkhorn_temperature=temperature) == [0, 1]
 
 
+def test_aap_small_sinkhorn_temperature_keeps_identical_atom_similarity_at_one():
+    # Unshifted scores near 1 / temperature would round away the log(2) of the two-way tie.
+    metric = AAPMetric(sinkhorn_temperature=1e-9)
+
+    assert aap_similarity(_mol("C"), _mol("C.C"), metric=metric) == pytest.approx(1.0)
+
+
 def test_aap_supports_paths_beyond_the_reference_default():
     molecules = [_mol("CCCCCCCCC"), _mol("CCCCCCCCO")]
 
